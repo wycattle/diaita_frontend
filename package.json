@@ -19,7 +19,7 @@
     "@mdx-js/loader": "^3.1.1",
     "@mdx-js/react": "^3.1.1",
     "@types/mdx": "^2.0.13",
-    "axios": "^1.12.2",
+    "axios": "^1.20.0",
     "csvtojson": "^2.0.10",
     "date-fns": "^4.1.0",
     "date-fns-tz": "^3.2.0",
