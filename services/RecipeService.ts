@@ -36,7 +36,7 @@ const RecipeService = {
       `DELETE FROM user_recipes WHERE user_id = $1 AND name = $2 RETURNING name`,
       [userId, name]
     );
-    return result.rowCount > 0;
+    return (result.rowCount ?? 0) > 0;
   }
 };
 

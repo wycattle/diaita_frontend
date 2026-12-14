@@ -1,3 +1,4 @@
+"use client";
 /**
  * components/panels/MealPanel.tsx
  * Presentational component for the meal creation page.
@@ -11,7 +12,7 @@ import 'react-datepicker/dist/react-datepicker.css';
 
 import { IOption, IMealDetail } from '../../types_interfaces/interfaces';
 import Spinner from '../../utils/Spinner';
-import styles from '../../app/styles/Meal_styles.module.scss';
+import styles from '@/styles/Meal_styles.module.scss';
 
 interface Totals {
   portionTot: number;
@@ -41,7 +42,7 @@ export interface MealPanelProps {
   portionSize: number;
   onPortionChange: (value: number) => void;
   isBlinking: boolean;
-  focusPortionInputRef: React.RefObject<HTMLInputElement>;
+  focusPortionInputRef: React.RefObject<HTMLInputElement | null>;
   onApplyPortion: () => void;
 
   searchTerm: string;

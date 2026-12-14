@@ -1,10 +1,11 @@
+"use client";
 /**
  * pages/index.tsx
  * Homepage for my_nutrition_app
  */
 
 import { useSession, signIn } from 'next-auth/react';
-import styles from '../styles/homepage.module.scss';
+import styles from '@/styles/homepage.module.scss';
 import Image from 'next/image';
 import Link from 'next/link';
 

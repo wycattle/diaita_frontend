@@ -38,15 +38,18 @@
       }
     ]
   },
-
   "include": [
     "types_interfaces/**/*",
-    "app/pages/**/*",
+    "app/**/*",
+    "components/**/*",
+    "services/**/*",
     "utils/**/*",
     "styles/**/*",
-    "lib/**/*"
-, "app/api"  ],
-
+    "lib/**/*",
+    "pages/**/*",
+    ".next/types/**/*.ts",
+    ".next/dev/types/**/*.ts"
+  ],
   "exclude": [
     "node_modules",
     ".next",

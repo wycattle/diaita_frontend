@@ -1,3 +1,4 @@
+"use client";
 /**
  * pages/database/index.tsx
  * Database view and query page for my_nutrition_app
@@ -5,13 +6,13 @@
 import React, { useState, useEffect } from 'react';
 import useSWR from 'swr';
 import axios from 'axios';
-import { fetcher, post } from '../../utils/swrHelper';
-import { defaultSwrOptions } from '../../utils/swrHelper';
+import { fetcher, post } from '../../../utils/swrHelper';
+import { defaultSwrOptions } from '../../../utils/swrHelper';
 import Link from 'next/link';
 import { useSession } from 'next-auth/react';
-import homepageStyles from '../../styles/homepage.module.scss';
-import tableStyles from '../../styles/Meal_styles.module.scss';
-import Spinner from '../../utils/Spinner';
+import homepageStyles from '@/styles/homepage.module.scss';
+import tableStyles from '@/styles/Meal_styles.module.scss';
+import Spinner from '../../../utils/Spinner';
 
 
 // Helper to POST a query string to a URL and return JSON

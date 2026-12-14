@@ -1,5 +1,6 @@
+"use client";
 /**
- * pages/meal/index.tsx
+ * app/(pages)/meal/page.tsx
  * Meal creation and management page - logic container.
  * Renders the MealPanel presentational component.
  */
