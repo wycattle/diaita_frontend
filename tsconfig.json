@@ -41,11 +41,11 @@
 
   "include": [
     "types_interfaces/**/*",
-    "pages/**/*",
+    "app/pages/**/*",
     "utils/**/*",
     "styles/**/*",
     "lib/**/*"
-  ],
+, "app/api"  ],
 
   "exclude": [
     "node_modules",
