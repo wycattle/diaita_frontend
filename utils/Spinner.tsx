@@ -14,9 +14,9 @@ const Spinner: React.FC<{ size?: number }> = ({ size = 32 }) => (
     borderTop: '3px solid #32232c', 
     borderRadius: '50%', 
     animation: 'spin 0.5s linear infinite' 
-  }}>
-    <style>{`@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }`}</style>
-  </div>
+  }} />
 );
+// The `spin` keyframes live in styles/global.scss. Don't put an inline <style> here: browser
+// dark-mode extensions rewrite <style> tags before hydration and cause hydration mismatches.
 
 export default Spinner;

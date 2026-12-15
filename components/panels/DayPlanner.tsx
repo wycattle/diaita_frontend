@@ -158,8 +158,8 @@ const sectionDivider: React.CSSProperties = {
 const left = (pad: string): React.CSSProperties => ({ textAlign: 'left', padding: pad });
 const right = (pad: string): React.CSSProperties => ({ textAlign: 'right', padding: pad });
 
-const roundCell = (v: number | undefined) => (v !== undefined ? Math.round(v) : '');
-const oneDecimal = (v: number | undefined) => (v !== undefined ? Number(v.toFixed(1)) : '');
+const roundCell = (v: number | null | undefined) => (v != null ? Math.round(v) : '');
+const oneDecimal = (v: number | null | undefined) => (v != null ? Number(v.toFixed(1)) : '');
 
 // ── Sub-components ─────────────────────────────────────────────────────────
 

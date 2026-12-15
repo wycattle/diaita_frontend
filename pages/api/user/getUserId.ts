@@ -1,9 +1,8 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
-import { Pool } from 'pg';
+import pool from '../../../lib/postgres';
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '../auth/[...nextauth]';
 
-const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 
 // Simple read-only lookup — never seeds, never writes
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {

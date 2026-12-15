@@ -67,7 +67,7 @@ export default function CombinedTotalsByDateRange() {
     if (nutrients.length === 0) { setNutritionDetails(null); return; }
     setNutritionDetailsLoading(true);
     axios.post('/api/recipe_related/nutrition_details', {
-      details: nutrients.map(f => ({ desc1: f.desc1, desc2: f.desc2, portion: f.portion })),
+      details: nutrients.map(f => ({ food_code: (f as any).food_code ?? null, desc1: f.desc1, desc2: f.desc2, portion: f.portion })),
     })
       .then(res => setNutritionDetails(res.data))
       .catch(() => setNutritionDetails(null))

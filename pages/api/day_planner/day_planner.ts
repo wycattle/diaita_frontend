@@ -1,9 +1,8 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { getAuthenticatedUser } from '../../../utils/getAuthenticatedUser';
-import { Pool } from 'pg';
+import pool from '../../../lib/postgres';
 import { IDayPlan } from '../../../types_interfaces/interfaces';
 
-const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   let userId: string;

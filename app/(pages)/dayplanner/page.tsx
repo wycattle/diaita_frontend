@@ -9,7 +9,6 @@
  *   - grouped food-group breakdown from pages/combinedTotalsByDateRange/index.tsx
  */
 import React, { useState, useEffect, useMemo } from 'react';
-import * as R from 'ramda';
 import useSWR from 'swr';
 import axios from 'axios';
 
@@ -20,6 +19,7 @@ import {
   IDayPlan,
 } from '../../../types_interfaces/interfaces';
 import { fetcher, defaultSwrOptions } from '../../../utils/swrHelper';
+import { FOODS_KEY, foodSearchUrl, useFoodGroupOptions, nutritionSwrOptions } from '../../../utils/nutritionApi';
 import { calculateTotals, calculatePer100g } from '../../../utils/methods';
 import DayPlannerPanel from '../../../components/panels/DayPlanner';
 
@@ -90,7 +90,7 @@ export default function DayPlanner() {
     if (active.length === 0) { setNutritionDetails(null); return; }
     setNutritionDetailsLoading(true);
     axios.post('/api/recipe_related/nutrition_details', {
-      details: active.map(r => ({ desc1: r.desc1, desc2: r.desc2, portion: r.portion })),
+      details: active.map(r => ({ food_code: r.food_code ?? null, desc1: r.desc1, desc2: r.desc2, portion: r.portion })),
     })
       .then(res => setNutritionDetails(res.data))
       .catch(() => setNutritionDetails(null))
@@ -99,8 +99,9 @@ export default function DayPlanner() {
 
   // ── Food picker state ──────────────────────────────────────────────────
   const focusPortionRef = React.useRef<HTMLInputElement>(null);
-  const { data: nutritionData = [] } = useSWR('/api/nutrition', fetcher, defaultSwrOptions);
-  const [dropdownOptions, setDropdownOptions] = useState<IOption[]>([]);
+  // Foods come from the CNF tables (+ the user's recipes); dropdown names from cnf_food_group.
+  const { data: nutritionData = [] } = useSWR<IMealDetail[]>(FOODS_KEY, fetcher, nutritionSwrOptions);
+  const dropdownOptions = useFoodGroupOptions();
   const [dropdownSelectedValue, setDropdownSelectedValue] = useState<IOption | null>(null);
   const [dropdownCheckedRows, setDropdownCheckedRows] = useState<Set<number>>(new Set());
   const [selectedPickerRow, setSelectedPickerRow] = useState<IMealDetail | null>(null);
@@ -113,17 +114,6 @@ export default function DayPlanner() {
   const [isSearching, setIsSearching] = useState(false);
   const [searchCheckedIdx, setSearchCheckedIdx] = useState<number | null>(null);
 
-  // Build food-group dropdown options when nutritionData loads
-  useEffect(() => {
-    const uniqueValues = R.uniq(R.map((item: IMealDetail) => item.desc1, nutritionData));
-    const opts: IOption[] = R.map((v: string) => ({ label: v, value: v }), uniqueValues);
-    setDropdownOptions(prev => {
-      const prevStr = prev.map(o => o.label).join(',');
-      const newStr = opts.map(o => o.label).join(',');
-      return prevStr === newStr ? prev : opts;
-    });
-  }, [nutritionData]);
-
   // Trigger blink on portion label when a food item is checked
   useEffect(() => {
     if (dropdownCheckedRows.size > 0 || searchCheckedIdx !== null) setIsBlinking(true);
@@ -134,9 +124,7 @@ export default function DayPlanner() {
     if (!searchTerm.trim()) return;
     setIsSearching(true);
     try {
-      const res = await axios.get(
-        `/api/nutrition_search?search_word=${encodeURIComponent(searchTerm)}`
-      );
+      const res = await axios.get(foodSearchUrl(searchTerm));
       setSearchResults(res.data);
       setSearchCheckedIdx(null);
     } catch {

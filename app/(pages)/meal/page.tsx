@@ -5,12 +5,12 @@
  * Renders the MealPanel presentational component.
  */
 import React, { useState, useEffect } from 'react';
-import * as R from 'ramda';
 import axios from 'axios';
 import useSWR, { mutate } from 'swr';
 
 import { IOption, IRecipex, IMealDetail, IMealx } from '../../../types_interfaces/interfaces';
 import { fetcher, defaultSwrOptions } from '../../../utils/swrHelper';
+import { FOODS_KEY, FOOD_GROUPS_KEY, foodSearchUrl, useFoodGroupOptions, nutritionSwrOptions } from '../../../utils/nutritionApi';
 import MealPanel from '../../../components/panels/MealPanel';
 
 const Meal = () => {
@@ -19,7 +19,6 @@ const Meal = () => {
   const [dropdownSelectedValue, setDropdownSelectedValue] = useState<IOption | null>(null);
   const [selectedRow, setSelectedRow] = useState<IMealDetail | null>(null);
   const [selectedRows, setSelectedRows] = useState<IMealDetail[]>([]);
-  const [dropdownOptions, setDropdownOptions] = useState<IOption[]>([]);
   const [portionSize, setPortionSize] = useState<number>(0);
   const [dropdownCheckedRows, setDropdownCheckedRows] = useState<Set<number>>(new Set());
   const [isBlinking, setIsBlinking] = useState(false);
@@ -50,7 +49,7 @@ const Meal = () => {
     if (!searchTerm.trim()) return;
     setIsSearching(true);
     try {
-      const res = await axios.get(`/api/nutrition_search?search_word=${encodeURIComponent(searchTerm)}`);
+      const res = await axios.get(foodSearchUrl(searchTerm));
       setSearchResults(res.data);
     } catch (err) {
       setSearchResults([]);
@@ -72,22 +71,13 @@ const Meal = () => {
       });
   }, []);
 
-  const { data: nutritionData = [], error: nutritionError } = useSWR(
-    '/api/nutrition',
+  // Foods come from the CNF tables (+ the user's recipes); dropdown names from cnf_food_group.
+  const { data: nutritionData = [], error: nutritionError } = useSWR<IMealDetail[]>(
+    FOODS_KEY,
     fetcher,
-    defaultSwrOptions
+    nutritionSwrOptions
   );
-
-  useEffect(() => {
-    const uniqueValues = R.uniq(R.map((item: IMealDetail) => item.desc1, nutritionData));
-    const dropdownOptions = R.map((value: string) => ({ label: value, value }), uniqueValues);
-    setDropdownOptions(prev => {
-      const prevLabels = prev.map(opt => opt.label).join(',');
-      const newLabels = dropdownOptions.map(opt => opt.label).join(',');
-      if (prevLabels === newLabels) return prev;
-      return dropdownOptions;
-    });
-  }, [nutritionData]);
+  const dropdownOptions = useFoodGroupOptions();
 
   useEffect(() => {
     if (dropdownSelectedValue) {
@@ -194,6 +184,7 @@ const Meal = () => {
     }
     setIsSavingMeal(true);
     const mealDetails: IMealDetail[] = (selectedRows ?? []).map(row => ({
+      food_code: row.food_code ?? null,
       desc1: row.desc1,
       desc2: row.desc2,
       portion: row.portion,
@@ -262,6 +253,7 @@ const Meal = () => {
       return;
     }
     const recipeDetails: IMealDetail[] = (selectedRows ?? []).map(row => ({
+      food_code: row.food_code ?? null,
       desc1: row.desc1,
       desc2: row.desc2,
       portion: row.portion,
@@ -287,7 +279,8 @@ const Meal = () => {
         setName('');
         setSelectedCategory('');
         setMeal_recipeDate(null);
-        mutate('/api/nutrition');
+        mutate(FOODS_KEY);
+        mutate(FOOD_GROUPS_KEY);
       })
       .catch(error => {
         if (axios.isAxiosError(error)) {
@@ -315,7 +308,8 @@ const Meal = () => {
   };
 
   const handleRefresh = () => {
-    mutate('/api/nutrition', undefined, { revalidate: true });
+    mutate(FOODS_KEY, undefined, { revalidate: true });
+    mutate(FOOD_GROUPS_KEY, undefined, { revalidate: true });
   };
 
   const safeNutrientCalories = nutrientCalories ?? { carbCalories: 0, fatCalories: 0, proteinCalories: 0, grandTotal: 0 };

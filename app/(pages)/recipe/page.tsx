@@ -6,12 +6,12 @@
  */
 
 import React, { useEffect, useRef, useState } from 'react';
-import * as R from 'ramda';
 import useSWR, { mutate } from 'swr';
 import axios from 'axios';
 import { IOption, IRecipex, IMealDetail } from '../../../types_interfaces/interfaces';
 import { calculatePer100g } from '../../../utils/methods';
 import { fetcher, defaultSwrOptions } from '../../../utils/swrHelper';
+import { FOODS_KEY, FOOD_GROUPS_KEY, useFoodGroupOptions, nutritionSwrOptions } from '../../../utils/nutritionApi';
 import RecipePanel from '../../../components/panels/RecipePanel';
 
 function Recipes() {
@@ -41,20 +41,14 @@ function Recipes() {
   const [nutritionDetailsLoading, setNutritionDetailsLoading] = useState(false);
 
   // --- Food lookup panel state (for Add Row) ---
-  const { data: nutritionData = [] } = useSWR<IMealDetail[]>('/api/nutrition', fetcher, defaultSwrOptions);
+  // Foods come from the CNF tables (+ the user's recipes); dropdown names from cnf_food_group.
+  const { data: nutritionData = [] } = useSWR<IMealDetail[]>(FOODS_KEY, fetcher, nutritionSwrOptions);
   const [showFoodLookup, setShowFoodLookup] = useState(false);
-  const [foodGroupOptions, setFoodGroupOptions] = useState<IOption[]>([]);
+  const foodGroupOptions = useFoodGroupOptions();
   const [selectedFoodGroup, setSelectedFoodGroup] = useState<IOption | null>(null);
   const [selectedFoodItem, setSelectedFoodItem] = useState<IMealDetail | null>(null);
   const [lookupPortion, setLookupPortion] = useState<number>(0);
   const portionInputRef = useRef<HTMLInputElement>(null);
-
-  // Build food group dropdown options from nutrition data
-  useEffect(() => {
-    if (nutritionData.length === 0) return;
-    const uniqueValues = R.uniq(R.map((item: IMealDetail) => item.desc1, nutritionData)) as string[];
-    setFoodGroupOptions(uniqueValues.map(v => ({ label: v, value: v })));
-  }, [nutritionData]);
 
   // Fetch categories for recipe-level category selector
   useEffect(() => {
@@ -88,7 +82,7 @@ function Recipes() {
     if (editRows.length === 0) { setNutritionDetails(null); return; }
     setNutritionDetailsLoading(true);
     axios.post('/api/recipe_related/nutrition_details', {
-      details: editRows.map(r => ({ desc1: r.desc1, desc2: r.desc2, portion: r.portion })),
+      details: editRows.map(r => ({ food_code: r.food_code ?? null, desc1: r.desc1, desc2: r.desc2, portion: r.portion })),
     })
       .then(res => setNutritionDetails(res.data))
       .catch(() => setNutritionDetails(null))
@@ -200,8 +194,9 @@ function Recipes() {
       };
       await axios.post('/api/recipe_related/recipes', updatedRecipe);
       setMessage('Recipe saved!');
-      // Invalidate nutrition cache so meal page gets fresh data
-      mutate('/api/nutrition');
+      // Recipes appear as foods (per 100 g), so refresh the food list and groups
+      mutate(FOODS_KEY);
+      mutate(FOOD_GROUPS_KEY);
     } catch (err) {
       setMessage('Error saving recipe.');
     } finally {

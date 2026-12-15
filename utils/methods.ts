@@ -87,6 +87,7 @@ export const calculatePer100g = (totals: {
 
   export const createMealObject = (name: string, selectedRows: IMealDetail[]): IMealx => {
     const mealDetails: IMealDetail[] = (selectedRows ?? []).map(row => ({
+      food_code: row.food_code ?? null,
       desc1: row.desc1,
       desc2: row.desc2,
       portion: row.portion,

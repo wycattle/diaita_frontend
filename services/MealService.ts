@@ -1,7 +1,6 @@
 import { IMealx } from '../types_interfaces/interfaces';
-import { Pool } from 'pg';
+import pool from '../lib/postgres';
 
-const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 
 const mealInstance = {
   async createMeal(mealData: IMealx): Promise<IMealx> {

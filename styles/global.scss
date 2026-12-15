@@ -124,3 +124,9 @@ a.globalButton, a.globalButton:visited, a.globalButton:active {
   0%, 100% { opacity: 1; }
   50%       { opacity: 0.25; }
 }
+
+// Used by utils/Spinner.tsx
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}

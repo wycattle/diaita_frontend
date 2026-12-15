@@ -53,9 +53,6 @@ export default function Home() {
             <Link href="/recipe" className='globalButton' style={{ textAlign: 'center' }}>
               View/Modify<br />Recipes
             </Link>
-            <Link href="/database" className='globalButton' style={{ textAlign: 'center' }}>
-              View/Modify<br />Database
-            </Link>
             <Link href="/dayplanner" className='globalButton' style={{ textAlign: 'center' }}>
               One Day<br />Diet Planner
             </Link>

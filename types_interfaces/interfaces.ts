@@ -23,6 +23,7 @@ export interface IMealx {
 
 
 export interface IMealDetail {
+    food_code?: number | null; // CNF food_code; null/absent for recipes and pre-CNF rows
     desc1   : string;
     desc2   : string;
     portion : number | undefined; 

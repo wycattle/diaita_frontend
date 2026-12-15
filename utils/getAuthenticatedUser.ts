@@ -26,12 +26,12 @@ export async function getAuthenticatedUser(req: NextApiRequest, res: NextApiResp
   }
 
   // Look up the canonical UUID from the users table
-  console.time('auth-db-lookup');
+  const lookupStart = Date.now(); // not console.time: its label collides across concurrent requests
   const result = await pool.query(
     `SELECT id FROM users WHERE email = $1`,
     [email]
   );
-  console.timeEnd('auth-db-lookup');
+  console.log(`auth-db-lookup: ${Date.now() - lookupStart}ms`);
   if (result.rows.length === 0) {
     throw new Error(`User not found in DB for email: ${email}`);
   }

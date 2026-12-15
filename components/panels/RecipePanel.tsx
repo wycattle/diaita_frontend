@@ -128,7 +128,7 @@ const centered = (width: number): React.CSSProperties => ({ width, textAlign: 'c
 
 /** Number input in the editable recipe table. */
 const NumberCell: React.FC<{
-  value: number | undefined;
+  value: number | null | undefined;
   display?: (v: number) => number;
   step: string;
   width: number;
@@ -139,7 +139,7 @@ const NumberCell: React.FC<{
       type="number"
       min="0"
       step={step}
-      value={value !== undefined ? (display ? display(value) : value) : ''}
+      value={value != null ? (display ? display(value) : value) : ''}
       onChange={e => onChange(e.target.value)}
       style={centered(width)}
       className="my-input-class"

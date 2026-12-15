@@ -1,8 +1,7 @@
 //services\MealTotalsService.ts
-import { Pool } from 'pg';
+import pool from '../lib/postgres';
 import { IDailyMealTotalx } from '../types_interfaces/interfaces';
 
-const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 
 const MealTotalsService = {
   async getAll(): Promise<IDailyMealTotalx[]> {

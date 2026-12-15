@@ -68,22 +68,8 @@ export const authOptions: NextAuthOptions = {
             );
             user.id = userId; // Ensure NextAuth uses the existing user
           }
-          // Seed user_nutrition if empty
+          // Nutrition data is the shared, read-only CNF tables (lib/cnf.ts) — nothing to seed.
           await client.query('BEGIN');
-          const nutCount = await client.query(
-            `SELECT COUNT(*) FROM user_nutrition WHERE user_id = $1`,
-            [user.id]
-          );
-          if (parseInt(nutCount.rows[0].count) === 0) {
-            await client.query(
-              `INSERT INTO user_nutrition
-                 (user_id, desc1, desc2, portion, calories, carb, fat, protein, fiber, gi, note)
-               SELECT $1, desc1, desc2, portion, calories, carb, fat, protein, fiber, gi, note
-               FROM nutrition_master`,
-              [user.id]
-            );
-            console.log(`Seeded nutrition for: ${user.email}`);
-          }
           // Seed user_recipes if empty
           const recCount = await client.query(
             `SELECT COUNT(*) FROM user_recipes WHERE user_id = $1`,
