@@ -10,6 +10,8 @@ const BASE = '/api/database_related/db_query';
 
 export const FOODS_KEY = `${BASE}?action=foods`;
 export const FOOD_GROUPS_KEY = `${BASE}?action=food_groups`;
+/** Food groups merged by cnf_food_group.alias (Meal and Recipe pages). */
+export const FOOD_GROUPS_ALIAS_KEY = `${BASE}?action=food_groups&by=alias`;
 export const foodSearchUrl = (term: string) => `${BASE}?action=search&q=${encodeURIComponent(term)}`;
 
 /**
@@ -33,11 +35,15 @@ interface IFoodGroup {
 /**
  * Food-group dropdown options from cnf_food_group (+ "Recipes" when the user has any).
  * value = group description, which equals each food row's desc1, so panels can filter on it.
+ * With byAlias, value = the alias, which equals each food row's food_alias (use foodAliasOf()).
  */
-export function useFoodGroupOptions(): IOption[] {
-  const { data } = useSWR<IFoodGroup[]>(FOOD_GROUPS_KEY, fetcher, nutritionSwrOptions);
+export function useFoodGroupOptions(byAlias = false): IOption[] {
+  const { data } = useSWR<IFoodGroup[]>(byAlias ? FOOD_GROUPS_ALIAS_KEY : FOOD_GROUPS_KEY, fetcher, nutritionSwrOptions);
   return useMemo(
     () => (data ?? []).map(g => ({ label: g.food_group_description, value: g.food_group_description })),
     [data]
   );
 }
+
+/** The group a food belongs to in the alias-merged dropdowns (Meal / Recipe pages). */
+export const foodAliasOf = (item: { food_alias?: string; desc1: string }) => item.food_alias ?? item.desc1;

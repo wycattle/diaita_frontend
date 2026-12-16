@@ -23,6 +23,7 @@ export interface IMealx {
 
 
 export interface IMealDetail {
+    food_alias?: string; // grouping label for the Meal/Recipe dropdowns: cnf_food_group.alias, else the group name
     food_code?: number | null; // CNF food_code; null/absent for recipes and pre-CNF rows
     desc1   : string;
     desc2   : string;
@@ -32,6 +33,7 @@ export interface IMealDetail {
     fat     : number | undefined;
     protein : number | undefined;
     fiber   : number | undefined;
+    water?  : number | undefined; // g; CNF 'h2o'
     GI      : number | undefined;
     note    : string;    }
 

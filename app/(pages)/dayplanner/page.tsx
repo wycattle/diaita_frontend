@@ -20,8 +20,9 @@ import {
 } from '../../../types_interfaces/interfaces';
 import { fetcher, defaultSwrOptions } from '../../../utils/swrHelper';
 import { FOODS_KEY, foodSearchUrl, useFoodGroupOptions, nutritionSwrOptions } from '../../../utils/nutritionApi';
-import { calculateTotals, calculatePer100g } from '../../../utils/methods';
+import { calculateTotals, calculatePer100g, backfillWater } from '../../../utils/methods';
 import DayPlannerPanel from '../../../components/panels/DayPlanner';
+import { NutritionDetails } from '../../../utils/nutrientSections';
 
 export default function DayPlanner() {
   // ── Plan list (SWR) ─────────────────────────────────────────────────────
@@ -73,7 +74,7 @@ export default function DayPlanner() {
     }));
   }, [editRows, checkedRows]);
 
-  const [nutritionDetails, setNutritionDetails] = useState<{ per100g: Record<string, number>; lipidCols: string[]; vitaminCols: string[] } | null>(null);
+  const [nutritionDetails, setNutritionDetails] = useState<NutritionDetails | null>(null);
   const [nutritionDetailsLoading, setNutritionDetailsLoading] = useState(false);
 
   const [expandedGroups, setExpandedGroups] = useState<Set<string>>(new Set());
@@ -146,6 +147,7 @@ export default function DayPlanner() {
       fat:      (row.fat      || 0) * portionSize,
       protein:  (row.protein  || 0) * portionSize,
       fiber:    (row.fiber    || 0) * portionSize,
+      water:    (row.water    || 0) * portionSize,
       time_of_day: '',
     };
     // base stores per-portion-1 values (the raw nutritionData row is already per-1-portion)
@@ -201,6 +203,7 @@ export default function DayPlanner() {
               fat:      (base.fat      || 0) * p,
               protein:  (base.protein  || 0) * p,
               fiber:    (base.fiber    || 0) * p,
+              water:    (base.water    || 0) * p,
             }
           : row
       )
@@ -223,7 +226,7 @@ export default function DayPlanner() {
   const handleAddBlankRow = () => {
     const blank: IDayPlanDetail = {
       desc1: '', desc2: '', portion: 0,
-      calories: 0, carb: 0, fat: 0, protein: 0, fiber: 0,
+      calories: 0, carb: 0, fat: 0, protein: 0, fiber: 0, water: 0,
       GI: 0, note: '', time_of_day: '',
     };
     const newIdx = editRows.length;
@@ -240,10 +243,10 @@ export default function DayPlanner() {
         `/api/day_planner/day_planner?name=${encodeURIComponent(name)}`
       );
       const plan: IDayPlan = res.data;
-      const details: IDayPlanDetail[] = (plan.details || []).map(row => ({
+      const details: IDayPlanDetail[] = backfillWater((plan.details || []).map(row => ({
         ...row,
         time_of_day: row.time_of_day || '',
-      }));
+      })), nutritionData);
       setEditRows(details);
       // Derive per-portion-1 base values from stored totals
       setBaseRows(
@@ -254,6 +257,7 @@ export default function DayPlanner() {
           fat:      (row.fat      || 0) / (row.portion || 1),
           protein:  (row.protein  || 0) / (row.portion || 1),
           fiber:    (row.fiber    || 0) / (row.portion || 1),
+          water:    (row.water    || 0) / (row.portion || 1),
         }))
       );
       setCheckedRows(new Set(details.map((_, i) => i)));

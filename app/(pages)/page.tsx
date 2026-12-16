@@ -26,7 +26,6 @@ export default function Home() {
             alt="Splash Image"
             width={300}
             height={300}
-            priority
           />
         </div>
 

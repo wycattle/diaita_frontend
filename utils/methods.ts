@@ -116,3 +116,25 @@ export const createRecipeObject = (name: string, selectedRows: IMealDetail[]): I
     details: selectedRows,
   };
 };
+
+/**
+ * Fill in missing `water` (g) on saved rows from the CNF food list (per 100 g x portion).
+ * Rows saved before the water column existed have none. Matches by food_code, else by name.
+ * Rows that already have water, or have no match, are returned unchanged.
+ */
+export const backfillWater = <T extends IMealDetail>(rows: T[], foods: IMealDetail[]): T[] => {
+  if (foods.length === 0) return rows;
+  const byCode = new Map<number, IMealDetail>();
+  const byName = new Map<string, IMealDetail>();
+  for (const f of foods) {
+    if (f.food_code != null) byCode.set(f.food_code, f);
+    const key = (f.desc2 ?? '').trim().toLowerCase();
+    if (key && !byName.has(key)) byName.set(key, f);
+  }
+  return rows.map(row => {
+    if (row.water != null) return row;
+    const food = (row.food_code != null ? byCode.get(row.food_code) : undefined)
+      ?? byName.get((row.desc2 ?? '').trim().toLowerCase());
+    return food?.water != null ? { ...row, water: food.water * (row.portion ?? 0) } : row;
+  });
+};

@@ -9,6 +9,7 @@ import Link from 'next/link';
 import Select from 'react-dropdown-select';
 
 import { RDA } from '../../utils/rda';
+import { NutrientItem, NutritionDetails, resolveSections, SECTION_TITLES } from '../../utils/nutrientSections';
 import {
   IOption,
   IMealDetail,
@@ -41,11 +42,7 @@ export interface DayPlanGroup {
   sub: DayPlanTotals;
 }
 
-export interface NutritionDetails {
-  per100g: Record<string, number>;
-  lipidCols: string[];
-  vitaminCols: string[];
-}
+export type { NutritionDetails } from '../../utils/nutrientSections';
 
 export interface DayPlannerPanelProps {
   // Plan selector / name / notes
@@ -114,18 +111,6 @@ export interface DayPlannerPanelProps {
 
 const TIME_OF_DAY_OPTIONS = ['', 'Breakfast', 'Lunch', 'Dinner', 'Snack', 'Other'];
 
-const NUTRIENT_LABELS: Record<string, string> = {
-  omega3: 'Omega-3 (g)', omega6: 'Omega-6 (g)', cholesterol_mg: 'Cholesterol (mg)',
-  sodium_mg: 'Sodium (mg)', potassium_mg: 'Potassium (mg)', calcium_mg: 'Calcium (mg)',
-  iron_mg: 'Iron (mg)', magnesium_mg: 'Magnesium (mg)', iodine_mcg: 'Iodine (mcg)',
-  manganese_mg: 'Manganese (mg)', selenium_mcg: 'Selenium (mcg)', zinc_mg: 'Zinc (mg)',
-  vit_a_mcg: 'Vitamin A (mcg)', vit_b1_mg: 'Vitamin B1 (mg)', vit_b2_mg: 'Vitamin B2 (mg)',
-  vit_b3_mg: 'Vitamin B3 (mg)', vit_b5_mg: 'Vitamin B5 (mg)', vit_b6_mg: 'Vitamin B6 (mg)',
-  vit_b12_mcg: 'Vitamin B12 (mcg)', biotin_mcg: 'Biotin (mcg)', choline_mg: 'Choline (mg)',
-  folate_mcg: 'Folate (mcg)', vit_c_mg: 'Vitamin C (mg)', vit_d_mcg: 'Vitamin D (mcg)',
-  vit_e_mg: 'Vitamin E (mg)', vit_k_mcg: 'Vitamin K (mcg)',
-};
-
 const colors = {
   accent: '#c6a3dd',
   heading: '#52e87a',
@@ -185,6 +170,12 @@ const MacroCells: React.FC<{ item: IMealDetail; pad: string }> = ({ item, pad })
   </>
 );
 
+/** Water column (g): header + read-only cell. Not part of the totals tables. */
+const WaterHeader: React.FC<{ pad: string }> = ({ pad }) => <th style={right(pad)}>Water</th>;
+const WaterCell: React.FC<{ value: number | null | undefined; pad: string }> = ({ value, pad }) => (
+  <td style={right(pad)}>{oneDecimal(value)}</td>
+);
+
 /** Rounded totals cells (Portion … Fiber), shared by plan table and group breakdown. */
 const TotalsCells: React.FC<{ t: DayPlanTotals; pad: string }> = ({ t, pad }) => (
   <>
@@ -199,9 +190,9 @@ const TotalsCells: React.FC<{ t: DayPlanTotals; pad: string }> = ({ t, pad }) =>
 
 const NutrientSection: React.FC<{
   title: string;
-  cols: string[];
+  items: NutrientItem[];
   per100g: Record<string, number>;
-}> = ({ title, cols, per100g }) => (
+}> = ({ title, items, per100g }) => (
   <div style={{ marginBottom: '1em' }}>
     <h4 style={{ color: colors.headRow, margin: '0 0 4px 0' }}>{title}</h4>
     <table style={{ fontSize: '0.9em', borderCollapse: 'collapse', width: 320 }}>
@@ -213,13 +204,13 @@ const NutrientSection: React.FC<{
         </tr>
       </thead>
       <tbody>
-        {cols.map((col, i) => {
+        {items.map(({ key: col, label, rdaKey }, i) => {
           const val = per100g[col];
-          const rda = RDA[col];
+          const rda = RDA[rdaKey ?? col];
           const pct = val && rda ? Math.round((val / rda) * 100) : null;
           return (
             <tr key={col} style={{ background: i % 2 === 0 ? colors.totalBg : '#3b2d36', color: colors.accent }}>
-              <td style={left('3px 12px')}>{NUTRIENT_LABELS[col] ?? col}</td>
+              <td style={left('3px 12px')}>{label}</td>
               <td style={right('3px 12px')}>{val === 0 ? '—' : val}</td>
               <td style={right('3px 12px')}>{pct !== null ? `${pct}%` : '—'}</td>
             </tr>
@@ -385,7 +376,7 @@ const DayPlanner: React.FC<DayPlannerPanelProps> = ({
         {/* Food-group item table */}
         {dropdownSelectedValue && (
           <div style={{ overflowX: 'auto', marginTop: '0.75em' }}>
-            <table style={{ fontSize: '0.9em', borderCollapse: 'collapse', minWidth: 580 }}>
+            <table style={{ fontSize: '0.9em', borderCollapse: 'collapse', minWidth: 640 }}>
               <thead>
                 <tr style={{ color: colors.heading, borderBottom: `2px solid ${colors.danger}` }}>
                   <th style={{ padding: '0.25em 0.5em' }}>Select</th>
@@ -393,6 +384,7 @@ const DayPlanner: React.FC<DayPlannerPanelProps> = ({
                   <th style={left('0.25em 0.5em')}>Desc 2</th>
                   <th style={right('0.25em 0.5em')}>Portion</th>
                   <MacroHeaders pad="0.25em 0.5em" />
+                  <WaterHeader pad="0.25em 0.5em" />
                 </tr>
               </thead>
               <tbody>
@@ -410,6 +402,7 @@ const DayPlanner: React.FC<DayPlannerPanelProps> = ({
                     <td style={{ padding: '0.2em 0.5em' }}>{item.desc2}</td>
                     <td style={right('0.2em 0.5em')}>{item.portion}</td>
                     <MacroCells item={item} pad="0.2em 0.5em" />
+                    <WaterCell value={item.water} pad="0.2em 0.5em" />
                   </tr>
                 ))}
               </tbody>
@@ -427,6 +420,7 @@ const DayPlanner: React.FC<DayPlannerPanelProps> = ({
                   <th style={left('0.25em 0.5em')}>Desc 1</th>
                   <th style={left('0.25em 0.5em')}>Desc 2</th>
                   <MacroHeaders pad="0.25em 0.5em" />
+                  <WaterHeader pad="0.25em 0.5em" />
                 </tr>
               </thead>
               <tbody>
@@ -449,6 +443,7 @@ const DayPlanner: React.FC<DayPlannerPanelProps> = ({
                     <td style={{ padding: '0.2em 0.5em' }}>{item.desc1}</td>
                     <td style={{ padding: '0.2em 0.5em' }}>{item.desc2}</td>
                     <MacroCells item={item} pad="0.2em 0.5em" />
+                    <WaterCell value={item.water} pad="0.2em 0.5em" />
                   </tr>
                 ))}
               </tbody>
@@ -502,6 +497,7 @@ const DayPlanner: React.FC<DayPlannerPanelProps> = ({
                 <th style={left('0.3em 0.5em')}>Desc 2</th>
                 <th style={right('0.3em 0.5em')}>Portion</th>
                 <MacroHeaders pad="0.3em 0.5em" />
+                <WaterHeader pad="0.3em 0.5em" />
                 <th style={right('0.3em 0.5em')}>GI</th>
                 <th style={left('0.3em 0.5em')}>Note</th>
               </tr>
@@ -569,6 +565,7 @@ const DayPlanner: React.FC<DayPlannerPanelProps> = ({
                   <td style={right('0.2em 0.5em')}>{oneDecimal(item.fat)}</td>
                   <td style={right('0.2em 0.5em')}>{oneDecimal(item.protein)}</td>
                   <td style={right('0.2em 0.5em')}>{oneDecimal(item.fiber)}</td>
+                  <WaterCell value={item.water} pad="0.2em 0.5em" />
                   <td style={right('0.2em 0.3em')}>
                     <input
                       type="number"
@@ -597,7 +594,7 @@ const DayPlanner: React.FC<DayPlannerPanelProps> = ({
                 <tr style={{ background: colors.totalBg, color: colors.accent, fontWeight: 'bold', borderTop: `2px solid ${colors.muted}` }}>
                   <td colSpan={5} style={{ padding: '0.3em 0.5em' }}>Totals</td>
                   <TotalsCells t={totals} pad="0.3em 0.5em" />
-                  <td colSpan={2}></td>
+                  <td colSpan={3}></td>
                 </tr>
               )}
             </tbody>
@@ -693,8 +690,9 @@ const DayPlanner: React.FC<DayPlannerPanelProps> = ({
       {nutritionDetailsLoading && <div style={{ marginBottom: '1em' }}><Spinner size={20} /></div>}
       {!nutritionDetailsLoading && nutritionDetails && (
         <div style={{ ...sectionDivider, display: 'flex', gap: '2em', flexWrap: 'wrap' }}>
-          <NutrientSection title="Lipids & Minerals" cols={nutritionDetails.lipidCols} per100g={nutritionDetails.per100g} />
-          <NutrientSection title="Vitamins" cols={nutritionDetails.vitaminCols} per100g={nutritionDetails.per100g} />
+          {resolveSections(nutritionDetails).map(sec => (
+            <NutrientSection key={sec.category} title={SECTION_TITLES[sec.category] ?? sec.category} items={sec.items} per100g={nutritionDetails.per100g} />
+          ))}
         </div>
       )}
 

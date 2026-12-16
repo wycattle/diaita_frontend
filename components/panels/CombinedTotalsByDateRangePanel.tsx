@@ -9,6 +9,7 @@ import Link from 'next/link';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import { RDA } from '../../utils/rda';
+import { NutrientItem, NutritionDetails, resolveSections, SECTION_TITLES } from '../../utils/nutrientSections';
 
 export type SortDir = 'asc' | 'desc';
 
@@ -39,11 +40,7 @@ export interface NutrientGroup {
   subtotal: NutrientSums;
 }
 
-export interface NutritionDetails {
-  per100g: Record<string, number>;
-  lipidCols: string[];
-  vitaminCols: string[];
-}
+export type { NutritionDetails } from '../../utils/nutrientSections';
 
 export interface CombinedTotalsByDateRangePanelProps {
   startDate: string;
@@ -72,18 +69,6 @@ export interface CombinedTotalsByDateRangePanelProps {
   nutritionDetailsLoading: boolean;
 }
 
-const LABELS: Record<string, string> = {
-  omega3: 'Omega-3 (g)', omega6: 'Omega-6 (g)', cholesterol_mg: 'Cholesterol (mg)',
-  sodium_mg: 'Sodium (mg)', potassium_mg: 'Potassium (mg)', calcium_mg: 'Calcium (mg)',
-  iron_mg: 'Iron (mg)', magnesium_mg: 'Magnesium (mg)', iodine_mcg: 'Iodine (mcg)',
-  manganese_mg: 'Manganese (mg)', selenium_mcg: 'Selenium (mcg)', zinc_mg: 'Zinc (mg)',
-  vit_a_mcg: 'Vitamin A (mcg)', vit_b1_mg: 'Vitamin B1 (mg)', vit_b2_mg: 'Vitamin B2 (mg)',
-  vit_b3_mg: 'Vitamin B3 (mg)', vit_b5_mg: 'Vitamin B5 (mg)', vit_b6_mg: 'Vitamin B6 (mg)',
-  vit_b12_mcg: 'Vitamin B12 (mcg)', biotin_mcg: 'Biotin (mcg)', choline_mg: 'Choline (mg)',
-  folate_mcg: 'Folate (mcg)', vit_c_mg: 'Vitamin C (mg)', vit_d_mcg: 'Vitamin D (mcg)',
-  vit_e_mg: 'Vitamin E (mg)', vit_k_mcg: 'Vitamin K (mcg)',
-};
-
 const avgCell: React.CSSProperties = {
   fontWeight: 'bold', fontSize: '1.15em', background: '#222', color: '#f7c1c1', border: '2px solid #725e5e',
 };
@@ -100,7 +85,7 @@ const CombinedTotalsByDateRangePanel: React.FC<CombinedTotalsByDateRangePanelPro
   const arrow = (active: boolean) => (active ? (sortDir === 'asc' ? '▲' : '▼') : '↕');
   const lastRow = totals.length > 0 ? totals[totals.length - 1] : null;
 
-  const renderSection = (title: string, cols: string[], details: NutritionDetails) => (
+  const renderSection = (title: string, items: NutrientItem[], details: NutritionDetails) => (
     <div style={{ marginBottom: '1em' }}>
       <h4 style={{ color: '#f7c1c1', margin: '0 0 4px 0' }}>{title}</h4>
       <table style={{ fontSize: '0.9em', borderCollapse: 'collapse', width: 340 }}>
@@ -112,15 +97,15 @@ const CombinedTotalsByDateRangePanel: React.FC<CombinedTotalsByDateRangePanelPro
           </tr>
         </thead>
         <tbody>
-          {cols.map((col, i) => {
+          {items.map(({ key: col, label, rdaKey }, i) => {
             // per100g * totalPortion = total consumed (portion=1 means 100g); divide by numDays = avg per day
             const perDay = (details.per100g[col] ?? 0) * grandTotal.portion / numDays;
-            const rda = RDA[col];
+            const rda = RDA[rdaKey ?? col];
             const pct = perDay && rda ? Math.round((perDay / rda) * 100) : null;
             const display = perDay === 0 ? '—' : perDay < 1 ? perDay.toFixed(2) : perDay.toFixed(1);
             return (
               <tr key={col} style={{ background: i % 2 === 0 ? '#32232c' : '#3b2d36', color: '#c6a3dd' }}>
-                <td style={{ textAlign: 'left', padding: '3px 12px' }}>{LABELS[col] ?? col}</td>
+                <td style={{ textAlign: 'left', padding: '3px 12px' }}>{label}</td>
                 <td style={{ textAlign: 'right', padding: '3px 12px' }}>{display}</td>
                 <td style={{ textAlign: 'right', padding: '3px 12px' }}>{pct !== null ? `${pct}%` : '—'}</td>
               </tr>
@@ -298,8 +283,11 @@ const CombinedTotalsByDateRangePanel: React.FC<CombinedTotalsByDateRangePanelPro
             Averages over {numDays} day{numDays !== 1 ? 's' : ''} ({startDate} – {effectiveEndDate})
           </div>
           <div style={{ display: 'flex', gap: '2em', flexWrap: 'wrap' }}>
-            {renderSection('Lipids & Minerals', nutritionDetails.lipidCols, nutritionDetails)}
-            {renderSection('Vitamins', nutritionDetails.vitaminCols, nutritionDetails)}
+            {resolveSections(nutritionDetails).map(sec => (
+              <React.Fragment key={sec.category}>
+                {renderSection(SECTION_TITLES[sec.category] ?? sec.category, sec.items, nutritionDetails)}
+              </React.Fragment>
+            ))}
           </div>
         </div>
       )}

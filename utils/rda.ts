@@ -27,6 +27,8 @@ export const RDA: Record<string, number> = {
   vit_d_mcg: 20,
   vit_e_mg: 15, 
   vit_k_mcg: 120,
+  phosphorus_mg: 700,
+  copper_mcg: 900,
 };
 
 // RDA values — Women 19-50 (commented out; kept for reference)

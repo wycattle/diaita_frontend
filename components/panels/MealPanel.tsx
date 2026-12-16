@@ -12,6 +12,7 @@ import 'react-datepicker/dist/react-datepicker.css';
 
 import { IOption, IMealDetail } from '../../types_interfaces/interfaces';
 import Spinner from '../../utils/Spinner';
+import { foodAliasOf } from '../../utils/nutritionApi';
 import styles from '@/styles/Meal_styles.module.scss';
 
 interface Totals {
@@ -296,6 +297,7 @@ const MealPanel: React.FC<MealPanelProps> = ({
               <col style={{ width: '8%' }} />
               <col style={{ width: '8%' }} />
               <col style={{ width: '8%' }} />
+              <col style={{ width: '8%' }} />
             </colgroup>
             <thead className={styles['table-style']}>
               <tr>
@@ -308,11 +310,12 @@ const MealPanel: React.FC<MealPanelProps> = ({
                 <th style={{ textAlign: 'right' }}>Fat</th>
                 <th style={{ textAlign: 'right' }}>Protein</th>
                 <th style={{ textAlign: 'right' }}>Fiber</th>
+                <th style={{ textAlign: 'right' }}>Water</th>
               </tr>
             </thead>
             <tbody>
               {nutritionData
-                .filter((item: IMealDetail) => item.desc1 === dropdownSelectedValue?.value)
+                .filter((item: IMealDetail) => foodAliasOf(item) === dropdownSelectedValue?.value)
                 .sort((a: IMealDetail, b: IMealDetail) => (a.desc2 ?? '').localeCompare(b.desc2 ?? ''))
                 .map((item: IMealDetail, index: number) => (
                   <tr key={index}>
@@ -332,6 +335,7 @@ const MealPanel: React.FC<MealPanelProps> = ({
                     <td style={{ textAlign: 'right' }}>{item.fat}</td>
                     <td style={{ textAlign: 'right' }}>{item.protein}</td>
                     <td style={{ textAlign: 'right' }}>{item.fiber}</td>
+                    <td style={{ textAlign: 'right' }}>{item.water != null ? Number(item.water.toFixed(1)) : ''}</td>
                   </tr>
                 ))}
             </tbody>
@@ -391,6 +395,7 @@ const MealPanel: React.FC<MealPanelProps> = ({
             <col style={{ width: '8%' }} />
             <col style={{ width: '8%' }} />
             <col style={{ width: '8%' }} />
+            <col style={{ width: '8%' }} />
           </colgroup>
           <thead className={styles['table-style']}>
             <tr>
@@ -403,6 +408,7 @@ const MealPanel: React.FC<MealPanelProps> = ({
               <th style={{ textAlign: 'right' }}>Fat</th>
               <th style={{ textAlign: 'right' }}>Protein</th>
               <th style={{ textAlign: 'right' }}>Fiber</th>
+              <th style={{ textAlign: 'right' }}>Water</th>
             </tr>
           </thead>
           <tbody className={styles['table-style']}>
@@ -422,6 +428,7 @@ const MealPanel: React.FC<MealPanelProps> = ({
                 <td style={{ textAlign: 'right', border: '1px solid #000', background: 'inherit' }}>{item.fat}</td>
                 <td style={{ textAlign: 'right', border: '1px solid #000', background: 'inherit' }}>{item.protein}</td>
                 <td style={{ textAlign: 'right', border: '1px solid #000', background: 'inherit' }}>{item.fiber}</td>
+                <td style={{ textAlign: 'right', border: '1px solid #000', background: 'inherit' }}>{item.water != null ? Number(item.water.toFixed(1)) : ''}</td>
               </tr>
             ))}
             {/* Totals row */}
@@ -435,6 +442,7 @@ const MealPanel: React.FC<MealPanelProps> = ({
               <td style={{ textAlign: 'right', border: '1px solid #000', background: 'inherit' }}>{totals?.fatTot}</td>
               <td style={{ textAlign: 'right', border: '1px solid #000', background: 'inherit' }}>{totals?.proteinTot}</td>
               <td style={{ textAlign: 'right', border: '1px solid #000', background: 'inherit' }}>{totals?.fiberTot}</td>
+              <td style={{ border: '1px solid #000', background: 'inherit' }}></td>
             </tr>
           </tbody>
         </table>

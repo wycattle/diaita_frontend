@@ -8,7 +8,7 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { getAuthenticatedUser } from '../../../utils/getAuthenticatedUser';
 import pool from '../../../lib/postgres';
-import { EXTENDED_COLS, LIPID_COLS, VITAMIN_COLS, getExtendedNutrients } from '../../../lib/cnf';
+import { EXTENDED_COLS, LIPID_COLS, VITAMIN_COLS, getExtendedNutrients, getNutrientCatalog } from '../../../lib/cnf';
 
 
 interface IDetailItem {
@@ -36,29 +36,31 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   }
 
   try {
-    const { byCode, byName } = await getExtendedNutrients(pool, details);
+    const catalog = await getNutrientCatalog(pool);
+    const allCols = [...new Set([...EXTENDED_COLS, ...catalog.columns])];
+    const { byCode, byName } = await getExtendedNutrients(pool, details, catalog.columns);
 
     // Weighted sum across all foods
     const totalPortion = details.reduce((sum, d) => sum + (Number(d.portion) || 0), 0);
     const sums: Record<string, number> = {};
-    EXTENDED_COLS.forEach(col => { sums[col] = 0; });
+    allCols.forEach(col => { sums[col] = 0; });
 
     for (const item of details) {
       const row = Number.isInteger(item.food_code) ? byCode.get(item.food_code as number) : byName.get(item.desc2);
       if (!row) continue;
       const p = Number(item.portion) || 0;
-      EXTENDED_COLS.forEach(col => {
+      allCols.forEach(col => {
         sums[col] += (Number(row[col]) || 0) * p;
       });
     }
 
     // Divide by total portion to get per-100g values
     const per100g: Record<string, number> = {};
-    EXTENDED_COLS.forEach(col => {
+    allCols.forEach(col => {
       per100g[col] = totalPortion > 0 ? Number((sums[col] / totalPortion).toFixed(3)) : 0;
     });
 
-    res.status(200).json({ per100g, lipidCols: LIPID_COLS, vitaminCols: VITAMIN_COLS });
+    res.status(200).json({ per100g, lipidCols: LIPID_COLS, vitaminCols: VITAMIN_COLS, sections: catalog.sections });
   } catch (err: any) {
     console.error('nutrition_details error:', err);
     res.status(500).json({ message: err.message });

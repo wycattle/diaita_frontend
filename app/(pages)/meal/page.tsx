@@ -10,7 +10,7 @@ import useSWR, { mutate } from 'swr';
 
 import { IOption, IRecipex, IMealDetail, IMealx } from '../../../types_interfaces/interfaces';
 import { fetcher, defaultSwrOptions } from '../../../utils/swrHelper';
-import { FOODS_KEY, FOOD_GROUPS_KEY, foodSearchUrl, useFoodGroupOptions, nutritionSwrOptions } from '../../../utils/nutritionApi';
+import { FOODS_KEY, FOOD_GROUPS_ALIAS_KEY, foodSearchUrl, foodAliasOf, useFoodGroupOptions, nutritionSwrOptions } from '../../../utils/nutritionApi';
 import MealPanel from '../../../components/panels/MealPanel';
 
 const Meal = () => {
@@ -77,11 +77,11 @@ const Meal = () => {
     fetcher,
     nutritionSwrOptions
   );
-  const dropdownOptions = useFoodGroupOptions();
+  const dropdownOptions = useFoodGroupOptions(true); // groups merged by alias
 
   useEffect(() => {
     if (dropdownSelectedValue) {
-      const groupRows = nutritionData.filter((item: IMealDetail) => item.desc1 === dropdownSelectedValue.value);
+      const groupRows = nutritionData.filter((item: IMealDetail) => foodAliasOf(item) === dropdownSelectedValue.value);
       const selectedRow = groupRows[0];
       setSelectedRow(selectedRow || null);
     }
@@ -113,6 +113,7 @@ const Meal = () => {
         fat: (selectedRow.fat || 0) * portionSize,
         protein: (selectedRow.protein || 0) * portionSize,
         fiber: (selectedRow.fiber || 0) * portionSize,
+        water: (selectedRow.water || 0) * portionSize,
       };
       setSelectedRow(updatedRow);
       setSelectedRows(prevRows => [...prevRows, updatedRow]);
@@ -193,6 +194,7 @@ const Meal = () => {
       fat: row.fat,
       protein: row.protein,
       fiber: row.fiber,
+      water: row.water,
       GI: row.GI,
       note: row.note,
     }));
@@ -262,6 +264,7 @@ const Meal = () => {
       fat: row.fat,
       protein: row.protein,
       fiber: row.fiber,
+      water: row.water,
       GI: row.GI,
       note: row.note,
     }));
@@ -280,7 +283,7 @@ const Meal = () => {
         setSelectedCategory('');
         setMeal_recipeDate(null);
         mutate(FOODS_KEY);
-        mutate(FOOD_GROUPS_KEY);
+        mutate(FOOD_GROUPS_ALIAS_KEY);
       })
       .catch(error => {
         if (axios.isAxiosError(error)) {
@@ -309,7 +312,7 @@ const Meal = () => {
 
   const handleRefresh = () => {
     mutate(FOODS_KEY, undefined, { revalidate: true });
-    mutate(FOOD_GROUPS_KEY, undefined, { revalidate: true });
+    mutate(FOOD_GROUPS_ALIAS_KEY, undefined, { revalidate: true });
   };
 
   const safeNutrientCalories = nutrientCalories ?? { carbCalories: 0, fatCalories: 0, proteinCalories: 0, grandTotal: 0 };

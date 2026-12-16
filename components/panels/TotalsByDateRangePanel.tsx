@@ -10,6 +10,7 @@ import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 
 import { RDA } from '../../utils/rda';
+import { NutrientItem, NutritionDetails, resolveSections, SECTION_TITLES } from '../../utils/nutrientSections';
 
 // ── Shared types ───────────────────────────────────────────────────────────
 
@@ -20,11 +21,7 @@ export interface DailyTotalRow {
   fatTot?: number | string;
 }
 
-export interface NutritionDetails {
-  per100g: Record<string, number>;
-  lipidCols: string[];
-  vitaminCols: string[];
-}
+export type { NutritionDetails } from '../../utils/nutrientSections';
 
 export interface TotalsByDateRangePanelProps {
   startDateObj: Date | null;
@@ -50,18 +47,6 @@ export interface TotalsByDateRangePanelProps {
 }
 
 // ── Constants & helpers ────────────────────────────────────────────────────
-
-const NUTRIENT_LABELS: Record<string, string> = {
-  omega3: 'Omega-3 (g)', omega6: 'Omega-6 (g)', cholesterol_mg: 'Cholesterol (mg)',
-  sodium_mg: 'Sodium (mg)', potassium_mg: 'Potassium (mg)', calcium_mg: 'Calcium (mg)',
-  iron_mg: 'Iron (mg)', magnesium_mg: 'Magnesium (mg)', iodine_mcg: 'Iodine (mcg)',
-  manganese_mg: 'Manganese (mg)', selenium_mcg: 'Selenium (mcg)', zinc_mg: 'Zinc (mg)',
-  vit_a_mcg: 'Vitamin A (mcg)', vit_b1_mg: 'Vitamin B1 (mg)', vit_b2_mg: 'Vitamin B2 (mg)',
-  vit_b3_mg: 'Vitamin B3 (mg)', vit_b5_mg: 'Vitamin B5 (mg)', vit_b6_mg: 'Vitamin B6 (mg)',
-  vit_b12_mcg: 'Vitamin B12 (mcg)', biotin_mcg: 'Biotin (mcg)', choline_mg: 'Choline (mg)',
-  folate_mcg: 'Folate (mcg)', vit_c_mg: 'Vitamin C (mg)', vit_d_mcg: 'Vitamin D (mcg)',
-  vit_e_mg: 'Vitamin E (mg)', vit_k_mcg: 'Vitamin K (mcg)',
-};
 
 // Calories-per-gram factors. NOTE: these differ between the daily rows and the
 // Average row, and both differ from the 4 / 10 stated in the on-page note —
@@ -98,11 +83,11 @@ const HEADERS = ['Stated Calories', 'Carb/Fat Cals', 'Carb_cals', 'Fat_cals', 'C
 
 const NutrientSection: React.FC<{
   title: string;
-  cols: string[];
+  items: NutrientItem[];
   per100g: Record<string, number>;
   totalPortion: number;
   numDays: number;
-}> = ({ title, cols, per100g, totalPortion, numDays }) => (
+}> = ({ title, items, per100g, totalPortion, numDays }) => (
   <div style={{ marginBottom: '1em' }}>
     <h4 style={{ color: '#f7c1c1', margin: '0 0 4px 0' }}>{title}</h4>
     <table style={{ fontSize: '0.9em', borderCollapse: 'collapse', width: 320 }}>
@@ -114,14 +99,14 @@ const NutrientSection: React.FC<{
         </tr>
       </thead>
       <tbody>
-        {cols.map((col, i) => {
+        {items.map(({ key: col, label, rdaKey }, i) => {
           const perDay = ((per100g[col] ?? 0) * totalPortion) / numDays;
-          const rda = RDA[col];
+          const rda = RDA[rdaKey ?? col];
           const pct = perDay && rda ? Math.round((perDay / rda) * 100) : null;
           const display = perDay === 0 ? '—' : perDay < 1 ? perDay.toFixed(2) : perDay.toFixed(1);
           return (
             <tr key={col} style={{ background: i % 2 === 0 ? '#32232c' : '#3b2d36', color: '#c6a3dd' }}>
-              <td style={{ textAlign: 'left', padding: '3px 12px' }}>{NUTRIENT_LABELS[col] ?? col}</td>
+              <td style={{ textAlign: 'left', padding: '3px 12px' }}>{label}</td>
               <td style={{ textAlign: 'right', padding: '3px 12px' }}>{display}</td>
               <td style={{ textAlign: 'right', padding: '3px 12px' }}>{pct !== null ? `${pct}%` : '—'}</td>
             </tr>
@@ -227,20 +212,16 @@ const TotalsByDateRangePanel: React.FC<TotalsByDateRangePanelProps> = ({
     {nutritionDetailsLoading && <div style={{ marginTop: 16 }}>Loading nutrition details...</div>}
     {!nutritionDetailsLoading && nutritionDetails && (
       <div style={{ borderTop: '1px solid #725e5e', paddingTop: '1em', marginTop: '1.5em', display: 'flex', gap: '2em', flexWrap: 'wrap' }}>
-        <NutrientSection
-          title="Lipids & Minerals"
-          cols={nutritionDetails.lipidCols}
-          per100g={nutritionDetails.per100g}
-          totalPortion={totalPortion}
-          numDays={numDays}
-        />
-        <NutrientSection
-          title="Vitamins"
-          cols={nutritionDetails.vitaminCols}
-          per100g={nutritionDetails.per100g}
-          totalPortion={totalPortion}
-          numDays={numDays}
-        />
+        {resolveSections(nutritionDetails).map(sec => (
+          <NutrientSection
+            key={sec.category}
+            title={SECTION_TITLES[sec.category] ?? sec.category}
+            items={sec.items}
+            per100g={nutritionDetails.per100g}
+            totalPortion={totalPortion}
+            numDays={numDays}
+          />
+        ))}
       </div>
     )}
   </div>

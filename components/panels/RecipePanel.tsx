@@ -11,6 +11,8 @@ import Select from 'react-dropdown-select';
 import { IOption, IMealDetail } from '../../types_interfaces/interfaces';
 import Spinner from '../../utils/Spinner';
 import { RDA } from '../../utils/rda';
+import { foodAliasOf } from '../../utils/nutritionApi';
+import { NutrientItem, NutritionDetails, resolveSections, SECTION_TITLES } from '../../utils/nutrientSections';
 import styles from '@/styles/recipes.module.scss';
 
 // ── Shared types ───────────────────────────────────────────────────────────
@@ -32,11 +34,7 @@ export interface RecipePer100g {
   fiberPer100g: number;
 }
 
-export interface NutritionDetails {
-  per100g: Record<string, number>;
-  lipidCols: string[];
-  vitaminCols: string[];
-}
+export type { NutrientItem, NutrientSectionData, NutritionDetails } from '../../utils/nutrientSections';
 
 export interface RecipePanelProps {
   // Recipe selector
@@ -87,18 +85,6 @@ export interface RecipePanelProps {
 }
 
 // ── Constants & style helpers ──────────────────────────────────────────────
-
-const NUTRIENT_LABELS: Record<string, string> = {
-  omega3: 'Omega-3 (g)', omega6: 'Omega-6 (g)', cholesterol_mg: 'Cholesterol (mg)',
-  sodium_mg: 'Sodium (mg)', potassium_mg: 'Potassium (mg)', calcium_mg: 'Calcium (mg)',
-  iron_mg: 'Iron (mg)', magnesium_mg: 'Magnesium (mg)', iodine_mcg: 'Iodine (mcg)',
-  manganese_mg: 'Manganese (mg)', selenium_mcg: 'Selenium (mcg)', zinc_mg: 'Zinc (mg)',
-  vit_a_mcg: 'Vitamin A (mcg)', vit_b1_mg: 'Vitamin B1 (mg)', vit_b2_mg: 'Vitamin B2 (mg)',
-  vit_b3_mg: 'Vitamin B3 (mg)', vit_b5_mg: 'Vitamin B5 (mg)', vit_b6_mg: 'Vitamin B6 (mg)',
-  vit_b12_mcg: 'Vitamin B12 (mcg)', biotin_mcg: 'Biotin (mcg)', choline_mg: 'Choline (mg)',
-  folate_mcg: 'Folate (mcg)', vit_c_mg: 'Vitamin C (mg)', vit_d_mcg: 'Vitamin D (mcg)',
-  vit_e_mg: 'Vitamin E (mg)', vit_k_mcg: 'Vitamin K (mcg)',
-};
 
 const colors = {
   accent: '#c6a3dd',
@@ -172,9 +158,9 @@ const SummaryTable: React.FC<{ title: string; headers: string[]; values: (string
 
 const NutrientSection: React.FC<{
   title: string;
-  cols: string[];
+  items: NutrientItem[];
   per100g: Record<string, number>;
-}> = ({ title, cols, per100g }) => (
+}> = ({ title, items, per100g }) => (
   <div style={{ marginTop: 16 }}>
     <h4 style={{ textAlign: 'center', color: colors.headRow, marginBottom: 4 }}>{title}</h4>
     <table className={styles['totals-table']} style={{ minWidth: 160, width: 320, margin: '0 auto' }}>
@@ -186,13 +172,13 @@ const NutrientSection: React.FC<{
         </tr>
       </thead>
       <tbody>
-        {cols.map((col, i) => {
+        {items.map(({ key: col, label, rdaKey }, i) => {
           const val = per100g[col];
-          const rda = RDA[col];
+          const rda = RDA[rdaKey ?? col];
           const pct = val && rda ? Math.round((val / rda) * 100) : null;
           return (
             <tr key={col} style={{ background: i % 2 === 0 ? colors.totalBg : '#3b2d36', color: colors.accent }}>
-              <td style={{ textAlign: 'left', padding: '3px 12px' }}>{NUTRIENT_LABELS[col] ?? col}</td>
+              <td style={{ textAlign: 'left' , padding: '3px 12px' }}>{label}</td>
               <td style={{ textAlign: 'right', padding: '3px 12px' }}>{val === 0 ? '—' : val}</td>
               <td style={{ textAlign: 'right', padding: '3px 12px' }}>{pct !== null ? `${pct}%` : '—'}</td>
             </tr>
@@ -246,9 +232,11 @@ const RecipePanel: React.FC<RecipePanelProps> = ({
   nutritionDetails,
   nutritionDetailsLoading,
 }) => {
+  const sections = resolveSections(nutritionDetails);
+
   const lookupItems = selectedFoodGroup
     ? [...(nutritionData ?? [])]
-        .filter(item => item.desc1 === selectedFoodGroup.value)
+        .filter(item => foodAliasOf(item) === selectedFoodGroup.value)
         .sort((a, b) => (a.desc2 ?? '').localeCompare(b.desc2 ?? ''))
     : [];
 
@@ -303,6 +291,7 @@ const RecipePanel: React.FC<RecipePanelProps> = ({
                   <th className="text-right">Fat</th>
                   <th className="text-right">Protein</th>
                   <th className="text-right">Fiber</th>
+                  <th className="text-right">Water</th>
                   <th className="text-right">GI</th>
                   <th style={{ textAlign: 'left' }}>Note</th>
                   <th style={{ textAlign: 'center' }}>Delete</th>
@@ -327,6 +316,7 @@ const RecipePanel: React.FC<RecipePanelProps> = ({
                     <NumberCell value={item.fat} display={oneDecimal} step="0.1" width={55} onChange={v => onCellChange(index, 'fat', v)} />
                     <NumberCell value={item.protein} display={oneDecimal} step="0.1" width={55} onChange={v => onCellChange(index, 'protein', v)} />
                     <NumberCell value={item.fiber} display={oneDecimal} step="0.1" width={55} onChange={v => onCellChange(index, 'fiber', v)} />
+                    <NumberCell value={item.water} display={oneDecimal} step="0.1" width={55} onChange={v => onCellChange(index, 'water', v)} />
                     <NumberCell value={item.GI} step="1" width={45} onChange={v => onCellChange(index, 'GI', v)} />
                     <td style={{ textAlign: 'left' }}>
                       <input
@@ -393,6 +383,7 @@ const RecipePanel: React.FC<RecipePanelProps> = ({
                         <th className="text-right">Fat</th>
                         <th className="text-right">Protein</th>
                         <th className="text-right">Fiber</th>
+                        <th className="text-right">Water</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -412,6 +403,7 @@ const RecipePanel: React.FC<RecipePanelProps> = ({
                           <td className="text-right">{item.fat}</td>
                           <td className="text-right">{item.protein}</td>
                           <td className="text-right">{item.fiber}</td>
+                          <td className="text-right">{item.water != null ? Number(item.water.toFixed(1)) : ''}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -506,9 +498,10 @@ const RecipePanel: React.FC<RecipePanelProps> = ({
             />
             {nutritionDetailsLoading && <div style={{ marginTop: 8 }}><Spinner size={20} /></div>}
             {!nutritionDetailsLoading && nutritionDetails && (
-              <div style={{ marginTop: 8 }}>
-                <NutrientSection title="Lipids & Minerals" cols={nutritionDetails.lipidCols} per100g={nutritionDetails.per100g} />
-                <NutrientSection title="Vitamins" cols={nutritionDetails.vitaminCols} per100g={nutritionDetails.per100g} />
+              <div style={{ marginTop: 8, display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', gap: '2em' }}>
+                {sections.map(s => (
+                  <NutrientSection key={s.category} title={SECTION_TITLES[s.category] ?? s.category} items={s.items} per100g={nutritionDetails.per100g} />
+                ))}
               </div>
             )}
           </div>

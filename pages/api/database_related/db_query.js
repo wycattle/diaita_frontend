@@ -6,6 +6,7 @@
 // CNF data is reference data: there is no insert/update/delete here.
 //
 // GET ?action=food_groups   -> [{ food_group_code, food_group_description, alias }]  (dropdown)
+// GET ?action=food_groups&by=alias -> same, with groups sharing an alias merged (Meal / Recipe pages)
 // GET ?action=foods         -> all foods as IMealDetail rows (+ food_code)
 // GET ?action=search&q=...  -> foods whose name contains q
 //
@@ -30,11 +31,11 @@ export default async function handler(req, res) {
     return res.status(401).json({ error: 'Unauthorized' });
   }
 
-  const { action, q } = req.query;
+  const { action, q, by } = req.query;
 
   try {
     if (action === 'food_groups') {
-      return res.status(200).json(await getFoodGroups(pool, userId));
+      return res.status(200).json(await getFoodGroups(pool, userId, by === 'alias'));
     }
     if (action === 'foods') {
       return res.status(200).json(await getFoods(pool, userId));
