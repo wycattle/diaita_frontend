@@ -20,6 +20,10 @@ function Recipes() {
   const { data: recipes = [], isLoading } = useSWR<IRecipex[]>('/api/recipe_related/recipes', fetcher, defaultSwrOptions);
 
   const options: IOption[] = (recipes || []).map(recipe => ({ label: recipe.name, value: recipe.name }));
+  const { data: notesData } = useSWR<{ markdown: string }>(
+    selectedValue ? `/api/recipe_related/notes?name=${encodeURIComponent(selectedValue.value)}` : null,
+    fetcher
+  );
   const selectedRecipe = selectedValue ? recipes.find(r => r.name === selectedValue.value) || null : null;
 
   // --- Edit state ---
@@ -243,6 +247,7 @@ function Recipes() {
       selectedValue={selectedValue}
       onSelectRecipe={setSelectedValue}
       hasSelectedRecipe={!!selectedRecipe}
+      notesMarkdown={notesData?.markdown ?? ''}
 
       categories={categories}
       recipeCategory={recipeCategory}

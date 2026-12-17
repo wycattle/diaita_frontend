@@ -7,6 +7,7 @@
 import React from 'react';
 import Link from 'next/link';
 import Select from 'react-dropdown-select';
+import ReactMarkdown from 'react-markdown';
 
 import { IOption, IMealDetail } from '../../types_interfaces/interfaces';
 import Spinner from '../../utils/Spinner';
@@ -43,6 +44,7 @@ export interface RecipePanelProps {
   selectedValue: IOption | null;
   onSelectRecipe: (option: IOption | null) => void;
   hasSelectedRecipe: boolean;
+  notesMarkdown: string; // authored notes (Content/recipes/<slug>.md), may be empty
 
   // Category
   categories: string[];
@@ -197,6 +199,7 @@ const RecipePanel: React.FC<RecipePanelProps> = ({
   selectedValue,
   onSelectRecipe,
   hasSelectedRecipe,
+  notesMarkdown,
 
   categories,
   recipeCategory,
@@ -241,7 +244,8 @@ const RecipePanel: React.FC<RecipePanelProps> = ({
     : [];
 
   return (
-    <div style={{ padding: '1em 4em' }}>
+    <>
+    <div style={{ padding: '1em 4em' }} className={styles['screen-only']}>
       <div style={{ display: 'inline-block' }}>
         <Link href="/">
           <span className="globalButton">Back to Home Page</span>
@@ -468,6 +472,14 @@ const RecipePanel: React.FC<RecipePanelProps> = ({
                 }}>{message}</span>
               )}
             </div>
+            <div style={{ marginTop: '0.75em' }}>
+              <button
+                onClick={() => window.print()}
+                style={{ ...buttonBase, borderRadius: '10px', padding: '6px 18px', fontSize: '16px' }}
+              >
+                Print recipe
+              </button>
+            </div>
           </div>
 
           {/* ── Totals, per-100g and nutrition details ── */}
@@ -505,9 +517,38 @@ const RecipePanel: React.FC<RecipePanelProps> = ({
               </div>
             )}
           </div>
+
+          {notesMarkdown && (
+            <div className={styles['notes']} style={{ marginTop: '1.5em', color: colors.accent, maxWidth: 720 }}>
+              <ReactMarkdown>{notesMarkdown}</ReactMarkdown>
+            </div>
+          )}
         </div>
       )}
     </div>
+
+    {/* ── Print-only view: Desc 2 + portion ── */}
+    {hasSelectedRecipe && (
+      <div className={styles['print-only']}>
+        <h2>{selectedValue?.label ?? recipeName}</h2>
+        <table>
+          <thead>
+            <tr><th style={{ textAlign: 'left' }}>Item</th><th style={{ textAlign: 'right' }}>Portion</th><th style={{ textAlign: 'left' }}>Note</th></tr>
+          </thead>
+          <tbody>
+            {editRows.map((item, i) => (
+              <tr key={i}><td>{item.desc2}</td><td style={{ textAlign: 'right' }}>{item.portion}</td><td>{item.note}</td></tr>
+            ))}
+          </tbody>
+        </table>
+        {notesMarkdown && (
+          <div className={styles['notes']}>
+            <ReactMarkdown>{notesMarkdown}</ReactMarkdown>
+          </div>
+        )}
+      </div>
+    )}
+    </>
   );
 };
 

@@ -10,6 +10,7 @@
 /.next/
 /out/
 *.md
+!Content/recipes/*.md
 /build
 
 
