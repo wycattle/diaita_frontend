@@ -145,7 +145,7 @@ const MealPanel: React.FC<MealPanelProps> = ({
       </div>
 
       {/* Controls Row: food group dropdown and search box */}
-      <div style={{ display: 'flex', alignItems: 'center', width: '100vw', maxWidth: '100vw', margin: '1.5em auto 0', boxSizing: 'border-box', padding: '0 2vw' }}>
+      <div style={{ display: 'flex', alignItems: 'center', width: '100%', margin: '1.5em 0 0', boxSizing: 'border-box', padding: '0 2vw' }}>
         <div className={styles['select-food-group-container']} style={{ flex: '0 0 420px', minWidth: 320 }}>
           <label htmlFor="select-food-group-item">
             Select a food group
@@ -193,15 +193,8 @@ const MealPanel: React.FC<MealPanelProps> = ({
       {safeSearchResults.length > 0 && (
         <div
           style={{
-            position: 'relative',
-            left: '50%',
-            right: '50%',
-            marginLeft: '-50vw',
-            marginRight: '-50vw',
-            width: '100vw',
-            maxWidth: '100vw',
-            minWidth: 600,
-            margin: '2em -50vw',
+            width: '100%',
+            margin: '2em 0',
             border: '2px solid #07efc8',
             borderRadius: 12,
             background: '#23272b',
@@ -264,15 +257,8 @@ const MealPanel: React.FC<MealPanelProps> = ({
       {dropdownSelectedValue && (
         <div
           style={{
-            position: 'relative',
-            left: '50%',
-            right: '50%',
-            marginLeft: '-50vw',
-            marginRight: '-50vw',
-            width: '100vw',
-            maxWidth: '100vw',
-            minWidth: 600,
-            margin: '2em -50vw',
+            width: '100%',
+            margin: '2em 0',
             overflowX: 'auto',
           }}
         >
@@ -372,16 +358,9 @@ const MealPanel: React.FC<MealPanelProps> = ({
       <h2 className={styles.h2}>Selected Rows (check box to delete)</h2>
       <div
         style={{
-          position: 'relative',
-          left: '50%',
-          right: '50%',
-          marginLeft: '-50vw',
-          marginRight: '-50vw',
-          width: '100vw',
-          maxWidth: '100vw',
-          minWidth: 600,
-          margin: '2em -50vw',
-          overflowX: 'auto',
+          width: '100%',
+            margin: '2em 0',
+            overflowX: 'auto',
         }}
       >
         <table className={styles['table-style']} style={{ fontSize: '0.95em', borderCollapse: 'collapse', width: '60%', tableLayout: 'fixed', minWidth: '60%' }}>

@@ -1,7 +1,7 @@
 // pages/api/database_related/db_query.js
 //
 // Read-only nutrition data source for all panels (Meal, DayPlanner, Recipe, ...).
-// Backed by the shared Canadian Nutrient File tables (see lib/cnf.ts) plus the
+// Backed by the shared Canadian Nutrient File tables (see services/NutritionDetailsService.ts) plus the
 // signed-in user's recipes, which appear as foods in a "Recipes" group.
 // CNF data is reference data: there is no insert/update/delete here.
 //
@@ -13,7 +13,7 @@
 // Client-side URL helpers live in utils/nutritionApi.ts.
 import pool from '../../../lib/postgres';
 import { getAuthenticatedUser } from '../../../utils/getAuthenticatedUser';
-import { getFoodGroups, getFoods, searchFoods } from '../../../lib/cnf';
+import { getFoodGroups, getFoods, searchFoods } from '../../../services/NutritionDetailsService';
 
 
 export default async function handler(req, res) {

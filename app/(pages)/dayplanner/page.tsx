@@ -102,7 +102,7 @@ export default function DayPlanner() {
   const focusPortionRef = React.useRef<HTMLInputElement>(null);
   // Foods come from the CNF tables (+ the user's recipes); dropdown names from cnf_food_group.
   const { data: nutritionData = [] } = useSWR<IMealDetail[]>(FOODS_KEY, fetcher, nutritionSwrOptions);
-  const dropdownOptions = useFoodGroupOptions();
+  const dropdownOptions = useFoodGroupOptions(true); // groups merged by alias, same as the Meal page
   const [dropdownSelectedValue, setDropdownSelectedValue] = useState<IOption | null>(null);
   const [dropdownCheckedRows, setDropdownCheckedRows] = useState<Set<number>>(new Set());
   const [selectedPickerRow, setSelectedPickerRow] = useState<IMealDetail | null>(null);

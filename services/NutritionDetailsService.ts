@@ -1,4 +1,4 @@
-// lib/cnf.ts
+// services/NutritionDetailsService.ts
 // Shared access to the Canadian Nutrient File (CNF) tables in Neon — the read-only
 // nutrition source that replaced the per-user `user_nutrition` table.
 //
@@ -42,9 +42,9 @@ const CNF_FOOD_SELECT = `
          COALESCE(na.tdf,  0)      AS fiber,
          COALESCE(na.h2o, 0)       AS water,
          ''                        AS note
-  FROM nutrient_amount na
-  JOIN cnf_food_name  fn ON fn.food_code       = na.food_code
-  JOIN cnf_food_group fg ON fg.food_group_code = fn.food_group_code`;
+  FROM cnf_food_name fn
+  JOIN cnf_food_group fg ON fg.food_group_code = fn.food_group_code
+  LEFT JOIN nutrient_amount na ON na.food_code = fn.food_code`;
 
 /**
  * Extended nutrients, keyed by the column names the panels and utils/rda.ts already use,
@@ -56,7 +56,7 @@ export const LIPID_SQL: Record<string, string> = {
   omega3: `COALESCE(na.f18_3cccn_3, na.f18_3undiff, 0) + ${n('f20_5n_3epa')} + ${n('f22_5n_3dpa')} + ${n('f22_6n_3dha')}`,
   omega6: `COALESCE(na.f18_2ccn_6, na.f18_2undiff, 0) + COALESCE(na.f20_4n_6, na.f20_4undiff, 0)`,
   cholesterol_mg: 'na.chol',
-  sodium_mg: 'NULL',
+  sodium_mg: 'na.na',
   potassium_mg: 'na.k',
   calcium_mg: 'na.ca',
   iron_mg: 'na.fe',

@@ -1,14 +1,14 @@
 // pages/api/recipe_related/nutrition_details.ts
 // Returns per-100g lipid/mineral and vitamin values for a list of foods (a recipe, a day plan,
 // or a date range of meals), weighting each food by its portion (portion=1 means 100g).
-// Nutrient values come from the CNF tables (see lib/cnf.ts): matched by food_code, or by
+// Nutrient values come from the CNF tables (see services/NutritionDetailsService.ts): matched by food_code, or by
 // desc2 = CNF food_description for older rows saved without a food_code.
 // Rows with no CNF match (e.g. recipes, pre-CNF foods) count toward the total portion but add no nutrients.
 
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { getAuthenticatedUser } from '../../../utils/getAuthenticatedUser';
 import pool from '../../../lib/postgres';
-import { EXTENDED_COLS, LIPID_COLS, VITAMIN_COLS, getExtendedNutrients, getNutrientCatalog } from '../../../lib/cnf';
+import { EXTENDED_COLS, LIPID_COLS, VITAMIN_COLS, getExtendedNutrients, getNutrientCatalog } from '../../../services/NutritionDetailsService';
 
 
 interface IDetailItem {

@@ -16,6 +16,7 @@ import {
   IDayPlanDetail,
 } from '../../types_interfaces/interfaces';
 import Spinner from '../../utils/Spinner';
+import { foodAliasOf } from '../../utils/nutritionApi';
 
 // ── Shared types ───────────────────────────────────────────────────────────
 
@@ -280,7 +281,7 @@ const DayPlanner: React.FC<DayPlannerPanelProps> = ({
 }) => {
   const groupItems = dropdownSelectedValue
     ? [...(nutritionData ?? [])]
-        .filter(item => item.desc1 === dropdownSelectedValue.value)
+        .filter(item => foodAliasOf(item) === dropdownSelectedValue.value)
         .sort((a, b) => (a.desc2 ?? '').localeCompare(b.desc2 ?? ''))
     : [];
 

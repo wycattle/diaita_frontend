@@ -51,7 +51,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         [userId, recipeData.name, JSON.stringify(recipeData.details), recipeData.category ?? null]
       );
 
-      // The recipe appears as a food (per 100 g) via lib/cnf.ts getRecipeFoods — computed from
+      // The recipe appears as a food (per 100 g) via services/NutritionDetailsService.ts getRecipeFoods — computed from
       // user_recipes.details at read time, so nothing else needs to be written here.
       const totals = calculateTotals(recipeData.details);
 

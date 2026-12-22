@@ -68,7 +68,7 @@ export const authOptions: NextAuthOptions = {
             );
             user.id = userId; // Ensure NextAuth uses the existing user
           }
-          // Nutrition data is the shared, read-only CNF tables (lib/cnf.ts) — nothing to seed.
+          // Nutrition data is the shared, read-only CNF tables (services/NutritionDetailsService.ts) — nothing to seed.
           await client.query('BEGIN');
           // Seed user_recipes if empty
           const recCount = await client.query(
