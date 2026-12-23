@@ -11,7 +11,7 @@ import axios from 'axios';
 import { IOption, IRecipex, IMealDetail } from '../../../types_interfaces/interfaces';
 import { calculatePer100g } from '../../../utils/methods';
 import { fetcher, defaultSwrOptions } from '../../../utils/swrHelper';
-import { FOODS_KEY, FOOD_GROUPS_ALIAS_KEY, useFoodGroupOptions, nutritionSwrOptions } from '../../../utils/nutritionApi';
+import { FOODS_KEY, FOOD_GROUPS_ALIAS_KEY, useFoodGroupOptions, useRecipeCategoryOptions, nutritionSwrOptions } from '../../../utils/nutritionApi';
 import RecipePanel, { NutritionDetails } from '../../../components/panels/RecipePanel';
 
 function Recipes() {
@@ -39,7 +39,7 @@ function Recipes() {
   const [recipeName, setRecipeName] = useState<string>('');
   const [message, setMessage] = useState('');
   const [isSaving, setIsSaving] = useState(false);
-  const [categories, setCategories] = useState<string[]>([]);
+  const categories = useRecipeCategoryOptions().map(o => o.value); // food groups + 'Recipe'
   const [recipeCategory, setRecipeCategory] = useState<string>('');
   const [nutritionDetails, setNutritionDetails] = useState<NutritionDetails | null>(null);
   const [nutritionDetailsLoading, setNutritionDetailsLoading] = useState(false);
@@ -54,12 +54,6 @@ function Recipes() {
   const [lookupPortion, setLookupPortion] = useState<number>(0);
   const portionInputRef = useRef<HTMLInputElement>(null);
 
-  // Fetch categories for recipe-level category selector
-  useEffect(() => {
-    axios.get('/api/recipe_related/categories')
-      .then(res => setCategories((res.data || []).map((c: { name: string }) => c.name)))
-      .catch(() => setCategories([]));
-  }, []);
   const [per100g, setPer100g] = useState({
     caloriesPer100g: 0,
     carbPer100g: 0,

@@ -49,6 +49,7 @@ export interface MealPanelProps {
   searchTerm: string;
   onSearchChange: (value: string) => void;
   onSearch: () => void;
+  onSelectSearchGroup: (group: string) => void;
   isSearching: boolean;
   searchResults: IMealDetail[];
 
@@ -93,6 +94,7 @@ const MealPanel: React.FC<MealPanelProps> = ({
   searchTerm,
   onSearchChange,
   onSearch,
+  onSelectSearchGroup,
   isSearching,
   searchResults,
   selectedRows,
@@ -164,7 +166,7 @@ const MealPanel: React.FC<MealPanelProps> = ({
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5em', marginLeft: '2vw', flex: 1 }}>
           <label htmlFor="nutrition-search-box" style={{ marginRight: 4 }}>
-            search the nutrition table
+            food search (click !)
           </label>
           <input
             id="nutrition-search-box"
@@ -217,7 +219,7 @@ const MealPanel: React.FC<MealPanelProps> = ({
             </colgroup>
             <thead>
               <tr style={{ borderBottom: '2px solid #ed5b5b', color: '#52e87a' }}>
-                <th style={{ padding: '0.3em 0.6em', textAlign: 'left' }}>Desc 1</th>
+                <th style={{ padding: '0.3em 0.6em', textAlign: 'left' }}>Food group (click a row to open it)</th>
                 <th
                   style={{
                     padding: '0.3em 0.6em',
@@ -233,8 +235,12 @@ const MealPanel: React.FC<MealPanelProps> = ({
             </thead>
             <tbody>
               {safeSearchResults.map((item, idx) => (
-                <tr key={idx} style={{ borderBottom: '1px solid #725e5e' }}>
-                  <td style={{ padding: '0.3em 0.6em', textAlign: 'left' }}>{item.desc1}</td>
+                <tr
+                  key={idx}
+                  onClick={() => onSelectSearchGroup(item.food_alias ?? item.desc1)}
+                  style={{ borderBottom: '1px solid #725e5e', cursor: 'pointer' }}
+                >
+                  <td style={{ padding: '0.3em 0.6em', textAlign: 'left' }}>{item.food_alias ?? item.desc1}</td>
                   <td
                     style={{
                       padding: '0.3em 0.6em',

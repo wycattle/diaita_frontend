@@ -27,9 +27,11 @@ yarn-error.log*
 .env
 .env*.local
 
-
-.vercel
+*.gs
+*.sql
+*.vercel
 *.tsbuildinfo
+*.claude/
 next-env.d.ts
 README.md
 secret.txt

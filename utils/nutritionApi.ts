@@ -40,10 +40,27 @@ interface IFoodGroup {
 export function useFoodGroupOptions(byAlias = false): IOption[] {
   const { data } = useSWR<IFoodGroup[]>(byAlias ? FOOD_GROUPS_ALIAS_KEY : FOOD_GROUPS_KEY, fetcher, nutritionSwrOptions);
   return useMemo(
-    () => (data ?? []).map(g => ({ label: g.food_group_description, value: g.food_group_description })),
+    () =>
+      (data ?? [])
+        .map(g => ({ label: g.food_group_description, value: g.food_group_description }))
+        .sort((a, b) => a.label.localeCompare(b.label, undefined, { sensitivity: 'base' })),
     [data]
   );
 }
 
 /** The group a food belongs to in the alias-merged dropdowns (Meal / Recipe pages). */
 export const foodAliasOf = (item: { food_alias?: string; desc1: string }) => item.food_alias ?? item.desc1;
+
+/**
+ * Recipe category choices: the alias-merged food groups (same names as the Meal-page dropdown)
+ * plus a catch-all 'Recipe'. Replaces the old recipe_categories table.
+ */
+export function useRecipeCategoryOptions(): IOption[] {
+  const groups = useFoodGroupOptions(true);
+  return useMemo(
+    () =>
+      [...groups.filter(g => g.value !== 'Recipes'), { label: 'Recipe', value: 'Recipe' }]
+        .sort((a, b) => a.label.localeCompare(b.label, undefined, { sensitivity: 'base' })),
+    [groups]
+  );
+}

@@ -10,7 +10,7 @@ import useSWR, { mutate } from 'swr';
 
 import { IOption, IRecipex, IMealDetail, IMealx } from '../../../types_interfaces/interfaces';
 import { fetcher, defaultSwrOptions } from '../../../utils/swrHelper';
-import { FOODS_KEY, FOOD_GROUPS_ALIAS_KEY, foodSearchUrl, foodAliasOf, useFoodGroupOptions, nutritionSwrOptions } from '../../../utils/nutritionApi';
+import { FOODS_KEY, FOOD_GROUPS_ALIAS_KEY, foodSearchUrl, foodAliasOf, useFoodGroupOptions, useRecipeCategoryOptions, nutritionSwrOptions } from '../../../utils/nutritionApi';
 import MealPanel from '../../../components/panels/MealPanel';
 
 const Meal = () => {
@@ -33,7 +33,7 @@ const Meal = () => {
     fiberTot: 0,
   });
 
-  const [categoryOptions, setCategoryOptions] = useState<IOption[]>([]);
+  const categoryOptions = useRecipeCategoryOptions(); // food groups + 'Recipe'
   const [selectedCategory, setSelectedCategory] = useState<string>('');
   const [searchTerm, setSearchTerm] = useState('');
   const [searchResults, setSearchResults] = useState<IMealDetail[]>([]);
@@ -53,23 +53,16 @@ const Meal = () => {
       setSearchResults(res.data);
     } catch (err) {
       setSearchResults([]);
-      setMessage('No results or error searching.');
-      setTimeout(() => setMessage(''), 1500);
+      const detail = axios.isAxiosError(err)
+        ? `${err.response?.status ?? ''} ${err.response?.data?.error ?? err.message}`.trim()
+        : 'unknown error';
+      console.error('food search failed:', err);
+      setMessage(`Search failed: ${detail}`);
+      setTimeout(() => setMessage(''), 5000);
     } finally {
       setIsSearching(false);
     }
   };
-
-  useEffect(() => {
-    axios.get('/api/recipe_related/categories')
-      .then(res => {
-        const options = (res.data || []).map((cat: any) => ({ label: cat.name, value: cat.name }));
-        setCategoryOptions(options);
-      })
-      .catch(() => {
-        setCategoryOptions([]);
-      });
-  }, []);
 
   // Foods come from the CNF tables (+ the user's recipes); dropdown names from cnf_food_group.
   const { data: nutritionData = [], error: nutritionError } = useSWR<IMealDetail[]>(
@@ -336,6 +329,7 @@ const Meal = () => {
       searchTerm={searchTerm}
       onSearchChange={setSearchTerm}
       onSearch={handleSearch}
+      onSelectSearchGroup={group => setDropdownSelectedValue({ label: group, value: group })}
       isSearching={isSearching}
       searchResults={safeSearchResults}
       selectedRows={safeSelectedRows}
