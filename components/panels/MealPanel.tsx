@@ -49,7 +49,7 @@ export interface MealPanelProps {
   searchTerm: string;
   onSearchChange: (value: string) => void;
   onSearch: () => void;
-  onSelectSearchGroup: (group: string) => void;
+  onSelectSearchResult: (item: IMealDetail) => void;
   isSearching: boolean;
   searchResults: IMealDetail[];
 
@@ -94,7 +94,7 @@ const MealPanel: React.FC<MealPanelProps> = ({
   searchTerm,
   onSearchChange,
   onSearch,
-  onSelectSearchGroup,
+  onSelectSearchResult,
   isSearching,
   searchResults,
   selectedRows,
@@ -219,7 +219,7 @@ const MealPanel: React.FC<MealPanelProps> = ({
             </colgroup>
             <thead>
               <tr style={{ borderBottom: '2px solid #ed5b5b', color: '#52e87a' }}>
-                <th style={{ padding: '0.3em 0.6em', textAlign: 'left' }}>Food group (click a row to open it)</th>
+                <th style={{ padding: '0.3em 0.6em', textAlign: 'left' }}>Food (click a row to pick it, then enter a portion)</th>
                 <th
                   style={{
                     padding: '0.3em 0.6em',
@@ -237,7 +237,7 @@ const MealPanel: React.FC<MealPanelProps> = ({
               {safeSearchResults.map((item, idx) => (
                 <tr
                   key={idx}
-                  onClick={() => onSelectSearchGroup(item.food_alias ?? item.desc1)}
+                  onClick={() => onSelectSearchResult(item)}
                   style={{ borderBottom: '1px solid #725e5e', cursor: 'pointer' }}
                 >
                   <td style={{ padding: '0.3em 0.6em', textAlign: 'left' }}>{item.food_alias ?? item.desc1}</td>
@@ -281,15 +281,15 @@ const MealPanel: React.FC<MealPanelProps> = ({
           >
             <colgroup>
               <col style={{ width: '5%' }} />
-              <col style={{ width: '10%' }} />
-              <col style={{ width: '15%' }} />
+              <col style={{ width: '25%' }} />
+              <col style={{ width: '32%' }} />
               <col style={{ width: '5%' }} />
               <col style={{ width: '8%' }} />
-              <col style={{ width: '8%' }} />
-              <col style={{ width: '8%' }} />
-              <col style={{ width: '8%' }} />
-              <col style={{ width: '8%' }} />
-              <col style={{ width: '8%' }} />
+              <col style={{ width: '5%' }} />
+              <col style={{ width: '5%' }} />
+              <col style={{ width: '5%' }} />
+              <col style={{ width: '5%' }} />
+              <col style={{ width: '5%' }} />
             </colgroup>
             <thead className={styles['table-style']}>
               <tr>
@@ -310,8 +310,8 @@ const MealPanel: React.FC<MealPanelProps> = ({
                 .filter((item: IMealDetail) => foodAliasOf(item) === dropdownSelectedValue?.value)
                 .sort((a: IMealDetail, b: IMealDetail) => (a.desc2 ?? '').localeCompare(b.desc2 ?? ''))
                 .map((item: IMealDetail, index: number) => (
-                  <tr key={index}>
-                    <td style={{ textAlign: 'left' }}>
+                  <tr key={index} style={{ height: '32px', background: index % 2 === 0 ? '#23272b' : '#1f2226' }}>
+                    <td style={{ textAlign: 'center', border: '1px solid #000', background: 'inherit' }}>
                       <input
                         type="checkbox"
                         style={{ transform: "scale(2)" }}
@@ -319,15 +319,15 @@ const MealPanel: React.FC<MealPanelProps> = ({
                         onChange={() => onDropdownCheckboxChange(index, item)}
                       />
                     </td>
-                    <td style={{ textAlign: 'left' }}>{item.desc1}</td>
-                    <td style={{ textAlign: 'left' }}>{item.desc2}</td>
-                    <td style={{ textAlign: 'right' }}>{item.portion}</td>
-                    <td style={{ textAlign: 'right' }}>{item.calories}</td>
-                    <td style={{ textAlign: 'right' }}>{item.carb}</td>
-                    <td style={{ textAlign: 'right' }}>{item.fat}</td>
-                    <td style={{ textAlign: 'right' }}>{item.protein}</td>
-                    <td style={{ textAlign: 'right' }}>{item.fiber}</td>
-                    <td style={{ textAlign: 'right' }}>{item.water != null ? Number(item.water.toFixed(1)) : ''}</td>
+                    <td style={{ textAlign: 'left', border: '1px solid #000', background: 'inherit' }}>{item.desc1}</td>
+                    <td style={{ textAlign: 'left', border: '1px solid #000', background: 'inherit' }}>{item.desc2}</td>
+                    <td style={{ textAlign: 'right', border: '1px solid #000', background: 'inherit' }}>{item.portion}</td>
+                    <td style={{ textAlign: 'right', border: '1px solid #000', background: 'inherit' }}>{item.calories != null ? Math.round(item.calories) : ''}</td>
+                    <td style={{ textAlign: 'right', border: '1px solid #000', background: 'inherit' }}>{item.carb != null ? Math.round(item.carb) : ''}</td>
+                    <td style={{ textAlign: 'right', border: '1px solid #000', background: 'inherit' }}>{item.fat != null ? Math.round(item.fat) : ''}</td>
+                    <td style={{ textAlign: 'right', border: '1px solid #000', background: 'inherit' }}>{item.protein != null ? Math.round(item.protein) : ''}</td>
+                    <td style={{ textAlign: 'right', border: '1px solid #000', background: 'inherit' }}>{item.fiber != null ? Math.round(item.fiber) : ''}</td>
+                    <td style={{ textAlign: 'right', border: '1px solid #000', background: 'inherit' }}>{item.water != null ? Math.round(item.water) : ''}</td>
                   </tr>
                 ))}
             </tbody>
@@ -369,18 +369,22 @@ const MealPanel: React.FC<MealPanelProps> = ({
             overflowX: 'auto',
         }}
       >
-        <table className={styles['table-style']} style={{ fontSize: '0.95em', borderCollapse: 'collapse', width: '60%', tableLayout: 'fixed', minWidth: '60%' }}>
+        <table className={styles['table-style']} style={{ fontSize: '0.95em', 
+          borderCollapse: 'collapse', 
+          width: '60%', 
+          tableLayout: 'fixed', 
+          minWidth: '60%' }}>
           <colgroup>
             <col style={{ width: '5%' }} />
-            <col style={{ width: '10%' }} />
-            <col style={{ width: '15%' }} />
+            <col style={{ width: '25%' }} />
+            <col style={{ width: '32%' }} />
             <col style={{ width: '5%' }} />
             <col style={{ width: '8%' }} />
-            <col style={{ width: '8%' }} />
-            <col style={{ width: '8%' }} />
-            <col style={{ width: '8%' }} />
-            <col style={{ width: '8%' }} />
-            <col style={{ width: '8%' }} />
+            <col style={{ width: '5%' }} />
+            <col style={{ width: '5%' }} />
+            <col style={{ width: '5%' }} />
+            <col style={{ width: '5%' }} />
+            <col style={{ width: '5%' }} />
           </colgroup>
           <thead className={styles['table-style']}>
             <tr>
@@ -408,12 +412,12 @@ const MealPanel: React.FC<MealPanelProps> = ({
                 <td style={{ textAlign: 'left', border: '1px solid #000', background: 'inherit' }}>{item.desc1}</td>
                 <td style={{ textAlign: 'left', border: '1px solid #000', background: 'inherit' }}>{item.desc2}</td>
                 <td style={{ textAlign: 'right', border: '1px solid #000', background: 'inherit' }}>{item.portion}</td>
-                <td style={{ textAlign: 'right', border: '1px solid #000', background: 'inherit' }}>{item.calories}</td>
-                <td style={{ textAlign: 'right', border: '1px solid #000', background: 'inherit' }}>{item.carb}</td>
-                <td style={{ textAlign: 'right', border: '1px solid #000', background: 'inherit' }}>{item.fat}</td>
-                <td style={{ textAlign: 'right', border: '1px solid #000', background: 'inherit' }}>{item.protein}</td>
-                <td style={{ textAlign: 'right', border: '1px solid #000', background: 'inherit' }}>{item.fiber}</td>
-                <td style={{ textAlign: 'right', border: '1px solid #000', background: 'inherit' }}>{item.water != null ? Number(item.water.toFixed(1)) : ''}</td>
+                <td style={{ textAlign: 'right', border: '1px solid #000', background: 'inherit' }}>{item.calories != null ? Math.round(item.calories) : ''}</td>
+                <td style={{ textAlign: 'right', border: '1px solid #000', background: 'inherit' }}>{item.carb != null ? Math.round(item.carb) : ''}</td>
+                <td style={{ textAlign: 'right', border: '1px solid #000', background: 'inherit' }}>{item.fat != null ? Math.round(item.fat) : ''}</td>
+                <td style={{ textAlign: 'right', border: '1px solid #000', background: 'inherit' }}>{item.protein != null ? Math.round(item.protein) : ''}</td>
+                <td style={{ textAlign: 'right', border: '1px solid #000', background: 'inherit' }}>{item.fiber != null ? Math.round(item.fiber) : ''}</td>
+                <td style={{ textAlign: 'right', border: '1px solid #000', background: 'inherit' }}>{item.water != null ? Math.round(item.water) : ''}</td>
               </tr>
             ))}
             {/* Totals row */}
@@ -422,11 +426,11 @@ const MealPanel: React.FC<MealPanelProps> = ({
               <td style={{ border: '1px solid #000', background: 'inherit' }}></td>
               <td style={{ border: '1px solid #000', background: 'inherit' }}></td>
               <td style={{ textAlign: 'right', border: '1px solid #000', background: 'inherit' }}>{totals?.portionTot}</td>
-              <td style={{ textAlign: 'right', border: '1px solid #000', background: 'inherit' }}>{totals?.caloriesTot}</td>
-              <td style={{ textAlign: 'right', border: '1px solid #000', background: 'inherit' }}>{totals?.carbTot}</td>
-              <td style={{ textAlign: 'right', border: '1px solid #000', background: 'inherit' }}>{totals?.fatTot}</td>
-              <td style={{ textAlign: 'right', border: '1px solid #000', background: 'inherit' }}>{totals?.proteinTot}</td>
-              <td style={{ textAlign: 'right', border: '1px solid #000', background: 'inherit' }}>{totals?.fiberTot}</td>
+              <td style={{ textAlign: 'right', border: '1px solid #000', background: 'inherit' }}>{totals?.caloriesTot != null ? Math.round(totals.caloriesTot) : ''}</td>
+              <td style={{ textAlign: 'right', border: '1px solid #000', background: 'inherit' }}>{totals?.carbTot != null ? Math.round(totals.carbTot) : ''}</td>
+              <td style={{ textAlign: 'right', border: '1px solid #000', background: 'inherit' }}>{totals?.fatTot != null ? Math.round(totals.fatTot) : ''}</td>
+              <td style={{ textAlign: 'right', border: '1px solid #000', background: 'inherit' }}>{totals?.proteinTot != null ? Math.round(totals.proteinTot) : ''}</td>
+              <td style={{ textAlign: 'right', border: '1px solid #000', background: 'inherit' }}>{totals?.fiberTot != null ? Math.round(totals.fiberTot) : ''}</td>
               <td style={{ border: '1px solid #000', background: 'inherit' }}></td>
             </tr>
           </tbody>

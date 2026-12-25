@@ -2,7 +2,7 @@
 //
 // Read-only nutrition data source for all panels (Meal, DayPlanner, Recipe, ...).
 // Backed by the shared Canadian Nutrient File tables (see services/NutritionDetailsService.ts) plus the
-// signed-in user's recipes, which appear as foods in a "Recipes" group.
+// signed-in user's recipes, which appear as foods under the "recipe" group.
 // CNF data is reference data: there is no insert/update/delete here.
 //
 // GET ?action=food_groups   -> [{ food_group_code, food_group_description, alias }]  (dropdown)
@@ -35,7 +35,7 @@ export default async function handler(req, res) {
 
   try {
     if (action === 'food_groups') {
-      return res.status(200).json(await getFoodGroups(pool, userId, by === 'alias'));
+      return res.status(200).json(await getFoodGroups(pool, by === 'alias'));
     }
     if (action === 'foods') {
       return res.status(200).json(await getFoods(pool, userId));

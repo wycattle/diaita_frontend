@@ -39,7 +39,7 @@ function Recipes() {
   const [recipeName, setRecipeName] = useState<string>('');
   const [message, setMessage] = useState('');
   const [isSaving, setIsSaving] = useState(false);
-  const categories = useRecipeCategoryOptions().map(o => o.value); // food groups + 'Recipe'
+  const categories = useRecipeCategoryOptions().map(o => o.value); // food groups from Neon
   const [recipeCategory, setRecipeCategory] = useState<string>('');
   const [nutritionDetails, setNutritionDetails] = useState<NutritionDetails | null>(null);
   const [nutritionDetailsLoading, setNutritionDetailsLoading] = useState(false);

@@ -10,7 +10,7 @@ import useSWR, { mutate } from 'swr';
 
 import { IOption, IRecipex, IMealDetail, IMealx } from '../../../types_interfaces/interfaces';
 import { fetcher, defaultSwrOptions } from '../../../utils/swrHelper';
-import { FOODS_KEY, FOOD_GROUPS_ALIAS_KEY, foodSearchUrl, foodAliasOf, useFoodGroupOptions, useRecipeCategoryOptions, nutritionSwrOptions } from '../../../utils/nutritionApi';
+import { FOODS_KEY, FOOD_GROUPS_ALIAS_KEY, foodSearchUrl, foodAliasOf, useFoodGroupOptions, useRecipeCategoryOptions, toRecipeName, nutritionSwrOptions } from '../../../utils/nutritionApi';
 import MealPanel from '../../../components/panels/MealPanel';
 
 const Meal = () => {
@@ -33,7 +33,7 @@ const Meal = () => {
     fiberTot: 0,
   });
 
-  const categoryOptions = useRecipeCategoryOptions(); // food groups + 'Recipe'
+  const categoryOptions = useRecipeCategoryOptions(); // food groups from Neon
   const [selectedCategory, setSelectedCategory] = useState<string>('');
   const [searchTerm, setSearchTerm] = useState('');
   const [searchResults, setSearchResults] = useState<IMealDetail[]>([]);
@@ -113,6 +113,8 @@ const Meal = () => {
       setDropdownCheckedRows(new Set());
       setIsBlinking(false);
       setPortionSize(0);
+      setSearchResults([]);
+      setSearchTerm('');
       setTimeout(() => {
         if (focusPortionInputRef.current) {
           focusPortionInputRef.current.focus();
@@ -262,7 +264,7 @@ const Meal = () => {
       note: row.note,
     }));
     const newRecipe: IRecipex = {
-      name: namex,
+      name: toRecipeName(namex),
       details: recipeDetails,
       category: selectedCategory,
     };
@@ -303,6 +305,13 @@ const Meal = () => {
     setDropdownCheckedRows(newChecked);
   };
 
+  const handleSelectSearchResult = (item: IMealDetail) => {
+    setSelectedRow(item);
+    setDropdownCheckedRows(new Set());
+    setIsBlinking(true);
+    setTimeout(() => focusPortionInputRef.current?.focus(), 0);
+  };
+
   const handleRefresh = () => {
     mutate(FOODS_KEY, undefined, { revalidate: true });
     mutate(FOOD_GROUPS_ALIAS_KEY, undefined, { revalidate: true });
@@ -329,7 +338,7 @@ const Meal = () => {
       searchTerm={searchTerm}
       onSearchChange={setSearchTerm}
       onSearch={handleSearch}
-      onSelectSearchGroup={group => setDropdownSelectedValue({ label: group, value: group })}
+      onSelectSearchResult={handleSelectSearchResult}
       isSearching={isSearching}
       searchResults={safeSearchResults}
       selectedRows={safeSelectedRows}

@@ -33,7 +33,7 @@ interface IFoodGroup {
 }
 
 /**
- * Food-group dropdown options from cnf_food_group (+ "Recipes" when the user has any).
+ * Food-group dropdown options from cnf_food_group.
  * value = group description, which equals each food row's desc1, so panels can filter on it.
  * With byAlias, value = the alias, which equals each food row's food_alias (use foodAliasOf()).
  */
@@ -52,15 +52,13 @@ export function useFoodGroupOptions(byAlias = false): IOption[] {
 export const foodAliasOf = (item: { food_alias?: string; desc1: string }) => item.food_alias ?? item.desc1;
 
 /**
- * Recipe category choices: the alias-merged food groups (same names as the Meal-page dropdown)
- * plus a catch-all 'Recipe'. Replaces the old recipe_categories table.
+ * Recipe category choices: exactly the alias-merged food groups from Neon (same names as the
+ * Meal-page dropdown). A recipe's category is the group it is listed under in food searches.
  */
-export function useRecipeCategoryOptions(): IOption[] {
-  const groups = useFoodGroupOptions(true);
-  return useMemo(
-    () =>
-      [...groups.filter(g => g.value !== 'Recipes'), { label: 'Recipe', value: 'Recipe' }]
-        .sort((a, b) => a.label.localeCompare(b.label, undefined, { sensitivity: 'base' })),
-    [groups]
-  );
+export const useRecipeCategoryOptions = (): IOption[] => useFoodGroupOptions(true);
+
+/** 'nut mix' -> 'nut_mix-recipe' (idempotent), so saved recipes are recognisable in food searches. */
+export function toRecipeName(name: string): string {
+  const base = name.trim().replace(/\s+/g, '_').replace(/-recipe$/i, '');
+  return `${base}-recipe`;
 }

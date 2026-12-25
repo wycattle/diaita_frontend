@@ -9,17 +9,15 @@
 // CNF rows are mapped onto the app's IMealDetail field names (desc1 = food group,
 // desc2 = food description, portion 1 = 100 g) so panels/totals keep working. Missing CNF macros
 // come back as 0 (as all totals code treats them); GI is omitted (CNF has none) so it stays undefined.
-// The user's own recipes are exposed alongside CNF foods in a "Recipes" group,
+// The user's own recipes are exposed alongside CNF foods under the cnf_food_group "recipe" alias,
 // with per-100 g macros computed from user_recipes.details at read time.
 
 import type { Pool } from 'pg';
 import { IMealDetail, IRecipex } from '../types_interfaces/interfaces';
 import { calculateTotals, calculatePer100g } from '../utils/methods';
 
-export const RECIPES_GROUP = 'Recipes';
-
 export interface IFoodGroup {
-  food_group_code: number | null; // null for the "Recipes" pseudo-group
+  food_group_code: number | null;
   food_group_description: string;
   alias: string | null;
 }
@@ -157,7 +155,7 @@ export async function getNutrientCatalog(pool: Pool) {
  * food rows). Groups with alias 'x' (Babyfoods, Beverages, ...) are left out of this list; their foods
  * are still reachable through search.
  */
-export async function getFoodGroups(pool: Pool, userId: string, byAlias = false): Promise<IFoodGroup[]> {
+export async function getFoodGroups(pool: Pool, byAlias = false): Promise<IFoodGroup[]> {
   const groupsQuery = byAlias
     ? `SELECT MIN(fg.food_group_code) AS food_group_code,
               ${ALIAS_SQL} AS food_group_description,
@@ -169,15 +167,8 @@ export async function getFoodGroups(pool: Pool, userId: string, byAlias = false)
     : `SELECT food_group_code, food_group_description, alias
        FROM cnf_food_group
        ORDER BY food_group_code`;
-  const [groups, recipes] = await Promise.all([
-    pool.query(groupsQuery),
-    pool.query(`SELECT 1 FROM user_recipes WHERE user_id = $1 LIMIT 1`, [userId]),
-  ]);
-  const result: IFoodGroup[] = groups.rows;
-  if (recipes.rows.length > 0) {
-    result.push({ food_group_code: null, food_group_description: RECIPES_GROUP, alias: null });
-  }
-  return result;
+  const groups = await pool.query(groupsQuery);
+  return groups.rows;
 }
 
 /** The user's recipes as per-100 g food rows. Optional case-insensitive name filter. */
@@ -193,13 +184,15 @@ export async function getRecipeFoods(pool: Pool, userId: string, nameLike?: stri
       );
   return result.rows.map((recipe: IRecipex) => {
     const details = recipe.details ?? [];
+    // Legacy category 'Recipe' (old catch-all) maps to the 'recipe' group row.
+    const group = !recipe.category || recipe.category === 'Recipe' ? 'recipe' : recipe.category;
     const per100g = calculatePer100g(calculateTotals(details));
     const portionTot = details.reduce((s, d) => s + (d.portion ?? 0), 0);
     const waterTot = details.reduce((s, d) => s + (d.water ?? 0), 0);
     return {
       food_code: null,
-      desc1: RECIPES_GROUP,
-      food_alias: RECIPES_GROUP,
+      desc1: group, // listed under the recipe's own food group (cnf_food_group alias), e.g. 'nuts and seeds'
+      food_alias: group,
       desc2: recipe.name,
       portion: 1,
       calories: per100g.caloriesPer100g,
